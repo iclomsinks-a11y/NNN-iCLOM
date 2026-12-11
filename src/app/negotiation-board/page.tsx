@@ -26,8 +26,8 @@ const CATEGORIES: NegotiationCategory[] = ['Patente', 'Royalties', 'Salario', 'T
 
 const INITIAL_DEMO_TERMS: NegotiationTerm[] = [
   {
-    id_clausula: '10000000-0000-0000-0000-000000000001',
-    codigo_clausula: 'CL-PAT-01',
+    id: '10000000-0000-0000-0000-000000000001',
+    id_clausula: 'CL-PAT-01',
     titulo: 'Titularidad PCT y Patentes de Mejora (Doble Eje Hueco)',
     categoria: 'Patente',
     propuesta_titular:
@@ -35,28 +35,28 @@ const INITIAL_DEMO_TERMS: NegotiationTerm[] = [
     contrapropuesta_inversor:
       'Licencia exclusiva de fabricación en China por 10 años; cotitularidad 50/50 únicamente en mejoras financiadas íntegramente por la planta.',
     estado: 'abierto',
-    aprobado_titular_por: null,
+    aprobado_titular: false,
     aprobado_titular_at: null,
-    aprobado_inversor_por: null,
+    aprobado_inversor: false,
     aprobado_inversor_at: null,
     historial_cambios: [
       {
-        at: '2026-06-01T09:00:00.000Z',
+        timestamp: '2026-06-01T09:00:00.000Z',
         actor_name: 'Juan Antonio Abelló Jiménez',
-        actor_role: 'owner',
+        party: 'titular',
         action: 'created',
-        summary: 'Cláusula base de propiedad industrial registrada',
+        note: 'Cláusula base de propiedad industrial registrada',
       },
     ],
     acta_inmutable_json: null,
     acta_sha256: null,
-    is_locked: false,
+    locked_at: null,
     created_at: '2026-06-01T09:00:00.000Z',
     updated_at: '2026-06-01T09:00:00.000Z',
   },
   {
-    id_clausula: '10000000-0000-0000-0000-000000000002',
-    codigo_clausula: 'CL-ROY-01',
+    id: '10000000-0000-0000-0000-000000000002',
+    id_clausula: 'CL-ROY-01',
     titulo: 'Estructura de Royalties sobre Ventas Netas (Serie Titanio)',
     categoria: 'Royalties',
     propuesta_titular:
@@ -64,28 +64,28 @@ const INITIAL_DEMO_TERMS: NegotiationTerm[] = [
     contrapropuesta_inversor:
       'Royalty escalonado: 5.0% hasta 10.000 uds/año y 4.25% a partir de 10.001 uds/año, con mínimo anual de 120.000 EUR.',
     estado: 'abierto',
-    aprobado_titular_por: null,
+    aprobado_titular: false,
     aprobado_titular_at: null,
-    aprobado_inversor_por: null,
+    aprobado_inversor: false,
     aprobado_inversor_at: null,
     historial_cambios: [
       {
-        at: '2026-06-02T11:30:00.000Z',
+        timestamp: '2026-06-02T11:30:00.000Z',
         actor_name: 'Carl (Partner China)',
-        actor_role: 'partner',
+        party: 'inversor',
         action: 'counterproposal',
-        summary: 'Propuesta de tramo escalonado por volumen',
+        note: 'Propuesta de tramo escalonado por volumen',
       },
     ],
     acta_inmutable_json: null,
     acta_sha256: null,
-    is_locked: false,
+    locked_at: null,
     created_at: '2026-06-02T11:30:00.000Z',
     updated_at: '2026-06-02T11:30:00.000Z',
   },
   {
-    id_clausula: '10000000-0000-0000-0000-000000000003',
-    codigo_clausula: 'CL-SAL-01',
+    id: '10000000-0000-0000-0000-000000000003',
+    id_clausula: 'CL-SAL-01',
     titulo: 'Compensación Ejecutiva y Dirección Técnica (Transferencia Know-How)',
     categoria: 'Salario',
     propuesta_titular:
@@ -93,20 +93,20 @@ const INITIAL_DEMO_TERMS: NegotiationTerm[] = [
     contrapropuesta_inversor:
       '120.000 EUR fijos anuales + bonus de 30.000 EUR al validar lote piloto Serie Titanio (tolerancia holgura ±0.15 mm).',
     estado: 'abierto',
-    aprobado_titular_por: null,
+    aprobado_titular: false,
     aprobado_titular_at: null,
-    aprobado_inversor_por: null,
+    aprobado_inversor: false,
     aprobado_inversor_at: null,
     historial_cambios: [],
     acta_inmutable_json: null,
     acta_sha256: null,
-    is_locked: false,
+    locked_at: null,
     created_at: '2026-06-03T10:00:00.000Z',
     updated_at: '2026-06-03T10:00:00.000Z',
   },
   {
-    id_clausula: '10000000-0000-0000-0000-000000000004',
-    codigo_clausula: 'CL-TER-01',
+    id: '10000000-0000-0000-0000-000000000004',
+    id_clausula: 'CL-TER-01',
     titulo: 'Territorialidad Comercial y Arbitraje CIETAC',
     categoria: 'Territorialidad',
     propuesta_titular:
@@ -114,22 +114,22 @@ const INITIAL_DEMO_TERMS: NegotiationTerm[] = [
     contrapropuesta_inversor:
       'Aceptado reparto territorial Asia-Pacífico / Europa-América y sumisión a arbitraje CIETAC.',
     estado: 'abierto',
-    aprobado_titular_por: '00000000-0000-0000-0000-000000000001',
+    aprobado_titular: true,
     aprobado_titular_at: '2026-06-04T14:00:00.000Z',
-    aprobado_inversor_por: null,
+    aprobado_inversor: false,
     aprobado_inversor_at: null,
     historial_cambios: [
       {
-        at: '2026-06-04T14:00:00.000Z',
+        timestamp: '2026-06-04T14:00:00.000Z',
         actor_name: 'Juan Antonio Abelló Jiménez',
-        actor_role: 'owner',
-        action: 'approved_titular',
-        summary: 'Aprobación del Titular registrada; pendiente confirmación del Inversor',
+        party: 'titular',
+        action: 'approve',
+        note: 'Aprobación del Titular registrada; pendiente confirmación del Inversor',
       },
     ],
     acta_inmutable_json: null,
     acta_sha256: null,
-    is_locked: false,
+    locked_at: null,
     created_at: '2026-06-04T14:00:00.000Z',
     updated_at: '2026-06-04T14:00:00.000Z',
   },
@@ -179,7 +179,7 @@ export default function NegotiationBoardPage() {
       .from('negotiation_terms')
       .select('*')
       .order('categoria', { ascending: true })
-      .order('codigo_clausula', { ascending: true });
+      .order('id_clausula', { ascending: true });
 
     if (error) {
       setBannerError(error.message);
@@ -196,24 +196,25 @@ export default function NegotiationBoardPage() {
   }, [loadTerms]);
 
   const startEditing = (term: NegotiationTerm) => {
-    if (term.is_locked) return;
-    setEditingId(term.id_clausula);
+    if (term.locked_at) return;
+    setEditingId(term.id);
     setDraftTitular(term.propuesta_titular);
     setDraftInversor(term.contrapropuesta_inversor);
   };
 
   const saveProposalEdit = async (term: NegotiationTerm) => {
-    if (term.is_locked || !profile) return;
-    setBusyId(term.id_clausula);
+    if (term.locked_at || !profile) return;
+    setBusyId(term.id);
     setBannerError(null);
 
+    const nowIso = new Date().toISOString();
     const historyEntry: NegotiationChangeEntry = {
-      at: new Date().toISOString(),
+      timestamp: nowIso,
       actor_id: profile.id,
       actor_name: profile.full_name,
-      actor_role: profile.role,
+      party: profile.role === 'owner' ? 'titular' : 'inversor',
       action: 'proposal_updated',
-      summary: 'Actualización de redacción de cláusula comercial',
+      note: 'Actualización de redacción de cláusula comercial',
     };
 
     const nextHistory = [...(term.historial_cambios || []), historyEntry];
@@ -227,38 +228,36 @@ export default function NegotiationBoardPage() {
             propuesta_titular: draftTitular.trim(),
             contrapropuesta_inversor: draftInversor.trim(),
             historial_cambios: nextHistory,
-            // Reset pending single-side approval if text changed
-            aprobado_titular_por: null,
+            aprobado_titular: false,
             aprobado_titular_at: null,
-            aprobado_inversor_por: null,
+            aprobado_inversor: false,
             aprobado_inversor_at: null,
             estado: 'abierto',
+            updated_at: nowIso,
           })
-          .eq('id_clausula', term.id_clausula)
+          .eq('id', term.id)
           .select('*')
           .single();
 
         if (error) throw new Error(error.message);
         if (data) {
-          setTerms((prev) =>
-            prev.map((t) => (t.id_clausula === term.id_clausula ? (data as NegotiationTerm) : t))
-          );
+          setTerms((prev) => prev.map((t) => (t.id === term.id ? (data as NegotiationTerm) : t)));
         }
       } else {
         setTerms((prev) =>
           prev.map((t) =>
-            t.id_clausula === term.id_clausula
+            t.id === term.id
               ? {
                   ...t,
                   propuesta_titular: draftTitular.trim(),
                   contrapropuesta_inversor: draftInversor.trim(),
                   historial_cambios: nextHistory,
-                  aprobado_titular_por: null,
+                  aprobado_titular: false,
                   aprobado_titular_at: null,
-                  aprobado_inversor_por: null,
+                  aprobado_inversor: false,
                   aprobado_inversor_at: null,
                   estado: 'abierto',
-                  updated_at: new Date().toISOString(),
+                  updated_at: nowIso,
                 }
               : t
           )
@@ -273,65 +272,88 @@ export default function NegotiationBoardPage() {
   };
 
   /**
-   * Executes bilateral approval:
-   * - Connected mode: invokes Postgres SECURITY DEFINER RPC `approve_negotiation_term`
-   *   which stamps immutable JSON deed + SHA-256 hash and locks the clause row.
-   * - Local preview mode: simulates bilateral seal with real Web Crypto SHA-256 digest.
+   * Executes bilateral approval or rejection:
+   * - Approval in connected mode invokes SECURITY DEFINER RPC `approve_negotiation_term(p_term_id, p_note)`
+   *   which seals the immutable JSON deed with SHA-256 and locks the clause row.
+   * - Rejection updates `estado = 'rechazado'` and appends the event to `historial_cambios`.
    */
   const handleDecision = async (
     term: NegotiationTerm,
     decision: 'aceptado' | 'rechazado',
     simulateCounterparty = false
   ) => {
-    if (term.is_locked || !profile) return;
-    setBusyId(term.id_clausula);
+    if (term.locked_at || !profile) return;
+    setBusyId(term.id);
     setBannerError(null);
+
+    const nowIso = new Date().toISOString();
 
     try {
       if (isSupabaseConfigured && !simulateCounterparty) {
         const supabase = getSupabaseClient();
-        const { data, error } = await supabase.rpc('approve_negotiation_term', {
-          p_id_clausula: term.id_clausula,
-          p_decision: decision,
-          p_note:
-            decision === 'aceptado'
-              ? 'Aprobación registrada desde Tablero de Negociación'
-              : 'Cláusula rechazada para renegociación',
-        });
-
-        if (error) throw new Error(error.message);
-        if (data) {
-          const updated = data as NegotiationTerm;
-          setTerms((prev) =>
-            prev.map((t) => (t.id_clausula === term.id_clausula ? updated : t))
-          );
-          if (updated.is_locked && updated.acta_inmutable_json) {
-            setSelectedDeed(updated);
+        if (decision === 'aceptado') {
+          const { data, error } = await supabase.rpc('approve_negotiation_term', {
+            p_term_id: term.id,
+            p_note: 'Aprobación registrada desde Tablero de Negociación',
+          });
+          if (error) throw new Error(error.message);
+          if (data) {
+            const updated = data as NegotiationTerm;
+            setTerms((prev) => prev.map((t) => (t.id === term.id ? updated : t)));
+            if (updated.locked_at && updated.acta_inmutable_json) {
+              setSelectedDeed(updated);
+            }
+          }
+        } else {
+          const entry: NegotiationChangeEntry = {
+            timestamp: nowIso,
+            actor_id: profile.id,
+            actor_name: profile.full_name,
+            party: profile.role === 'owner' ? 'titular' : 'inversor',
+            action: 'reject',
+            note: 'Cláusula rechazada para renegociación',
+          };
+          const { data, error } = await supabase
+            .from('negotiation_terms')
+            .update({
+              estado: 'rechazado',
+              aprobado_titular: false,
+              aprobado_titular_at: null,
+              aprobado_inversor: false,
+              aprobado_inversor_at: null,
+              historial_cambios: [...(term.historial_cambios || []), entry],
+              updated_at: nowIso,
+            })
+            .eq('id', term.id)
+            .select('*')
+            .single();
+          if (error) throw new Error(error.message);
+          if (data) {
+            setTerms((prev) => prev.map((t) => (t.id === term.id ? (data as NegotiationTerm) : t)));
           }
         }
         return;
       }
 
-      // Local preview / simulation mode with real cryptographic SHA-256 signing
-      const nowIso = new Date().toISOString();
+      // Local preview / simulation mode with real Web Crypto SHA-256 signing
       if (decision === 'rechazado') {
         const entry: NegotiationChangeEntry = {
-          at: nowIso,
+          timestamp: nowIso,
           actor_id: profile.id,
           actor_name: profile.full_name,
-          actor_role: profile.role,
-          action: 'rejected',
-          summary: 'Cláusula rechazada para nueva revisión',
+          party: profile.role === 'owner' ? 'titular' : 'inversor',
+          action: 'reject',
+          note: 'Cláusula rechazada para nueva revisión',
         };
         setTerms((prev) =>
           prev.map((t) =>
-            t.id_clausula === term.id_clausula
+            t.id === term.id
               ? {
                   ...t,
                   estado: 'rechazado',
-                  aprobado_titular_por: null,
+                  aprobado_titular: false,
                   aprobado_titular_at: null,
-                  aprobado_inversor_por: null,
+                  aprobado_inversor: false,
                   aprobado_inversor_at: null,
                   historial_cambios: [...(t.historial_cambios || []), entry],
                   updated_at: nowIso,
@@ -342,66 +364,66 @@ export default function NegotiationBoardPage() {
         return;
       }
 
-      const actingRole = simulateCounterparty ? 'partner' : profile.role;
-      const nextTitularBy =
-        actingRole === 'owner' ? profile.id : term.aprobado_titular_por;
+      const actingParty = simulateCounterparty
+        ? 'inversor'
+        : profile.role === 'owner'
+          ? 'titular'
+          : 'inversor';
+      const nextTitular = term.aprobado_titular || actingParty === 'titular';
       const nextTitularAt =
-        actingRole === 'owner' ? nowIso : term.aprobado_titular_at;
-      const nextInversorBy =
-        actingRole === 'partner' ? 'partner-china-id' : term.aprobado_inversor_por;
+        actingParty === 'titular' ? term.aprobado_titular_at || nowIso : term.aprobado_titular_at;
+      const nextInversor = term.aprobado_inversor || actingParty === 'inversor';
       const nextInversorAt =
-        actingRole === 'partner' ? nowIso : term.aprobado_inversor_at;
+        actingParty === 'inversor' ? term.aprobado_inversor_at || nowIso : term.aprobado_inversor_at;
 
-      const bothApproved = Boolean(nextTitularBy && nextInversorBy);
+      const bothApproved = nextTitular && nextInversor;
+
+      const entry: NegotiationChangeEntry = {
+        timestamp: nowIso,
+        actor_name: simulateCounterparty ? 'Carl (Inversor China)' : profile.full_name,
+        party: actingParty,
+        action: bothApproved ? 'sealed_bilateral_deed' : 'approve',
+        note: bothApproved
+          ? 'Acta inmutable bilateral sellada con firma SHA-256 (modificación bloqueada)'
+          : `Aprobación unilateral (${actingParty}); pendiente contraparte`,
+      };
+      const nextHistory = [...(term.historial_cambios || []), entry];
 
       let deedJson: Record<string, unknown> | null = term.acta_inmutable_json;
       let deedHash: string | null = term.acta_sha256;
 
       if (bothApproved) {
         deedJson = {
-          schema: 'iclom.negotiation_deed.v1',
+          schema: 'iCLOM-NEGOTIATION-DEED-v1',
+          term_id: term.id,
           id_clausula: term.id_clausula,
-          codigo_clausula: term.codigo_clausula,
-          titulo: term.titulo,
           categoria: term.categoria,
+          titulo: term.titulo,
           propuesta_titular: term.propuesta_titular,
           contrapropuesta_inversor: term.contrapropuesta_inversor,
-          estado: 'aceptado',
-          aprobado_titular_por: nextTitularBy,
           aprobado_titular_at: nextTitularAt,
-          aprobado_inversor_por: nextInversorBy,
           aprobado_inversor_at: nextInversorAt,
           sealed_at: nowIso,
+          historial_cambios: nextHistory,
         };
         deedHash = await computeSha256Hex(JSON.stringify(deedJson));
       }
 
-      const entry: NegotiationChangeEntry = {
-        at: nowIso,
-        actor_name: simulateCounterparty ? 'Carl (Inversor China)' : profile.full_name,
-        actor_role: actingRole,
-        action: bothApproved ? 'sealed_bilateral_deed' : `approved_${actingRole}`,
-        summary: bothApproved
-          ? 'Acta inmutable bilateral sellada con firma SHA-256 (modificación bloqueada)'
-          : `Aprobación unilateral (${actingRole}); pendiente contraparte`,
-        deed_sha256: deedHash ?? undefined,
-      };
-
       const nextTerm: NegotiationTerm = {
         ...term,
-        aprobado_titular_por: nextTitularBy,
+        aprobado_titular: nextTitular,
         aprobado_titular_at: nextTitularAt,
-        aprobado_inversor_por: nextInversorBy,
+        aprobado_inversor: nextInversor,
         aprobado_inversor_at: nextInversorAt,
         estado: bothApproved ? 'aceptado' : 'abierto',
         acta_inmutable_json: deedJson,
         acta_sha256: deedHash,
-        is_locked: bothApproved,
-        historial_cambios: [...(term.historial_cambios || []), entry],
+        locked_at: bothApproved ? nowIso : null,
+        historial_cambios: nextHistory,
         updated_at: nowIso,
       };
 
-      setTerms((prev) => prev.map((t) => (t.id_clausula === term.id_clausula ? nextTerm : t)));
+      setTerms((prev) => prev.map((t) => (t.id === term.id ? nextTerm : t)));
       if (bothApproved) {
         setSelectedDeed(nextTerm);
       }
@@ -420,12 +442,12 @@ export default function NegotiationBoardPage() {
     const nowIso = new Date().toISOString();
     const initialHistory: NegotiationChangeEntry[] = [
       {
-        at: nowIso,
+        timestamp: nowIso,
         actor_id: profile.id,
         actor_name: profile.full_name,
-        actor_role: profile.role,
+        party: profile.role === 'owner' ? 'titular' : 'inversor',
         action: 'created',
-        summary: `Cláusula ${newCode.trim().toUpperCase()} creada en categoría ${newCategory}`,
+        note: `Cláusula ${newCode.trim().toUpperCase()} creada en categoría ${newCategory}`,
       },
     ];
 
@@ -435,7 +457,7 @@ export default function NegotiationBoardPage() {
         const { data, error } = await supabase
           .from('negotiation_terms')
           .insert({
-            codigo_clausula: newCode.trim().toUpperCase(),
+            id_clausula: newCode.trim().toUpperCase(),
             titulo: newTitle.trim(),
             categoria: newCategory,
             propuesta_titular: newPropTitular.trim(),
@@ -451,21 +473,21 @@ export default function NegotiationBoardPage() {
         if (data) setTerms((prev) => [data as NegotiationTerm, ...prev]);
       } else {
         const created: NegotiationTerm = {
-          id_clausula: crypto.randomUUID(),
-          codigo_clausula: newCode.trim().toUpperCase(),
+          id: crypto.randomUUID(),
+          id_clausula: newCode.trim().toUpperCase(),
           titulo: newTitle.trim(),
           categoria: newCategory,
           propuesta_titular: newPropTitular.trim(),
           contrapropuesta_inversor: newPropInversor.trim(),
           estado: 'abierto',
-          aprobado_titular_por: null,
+          aprobado_titular: false,
           aprobado_titular_at: null,
-          aprobado_inversor_por: null,
+          aprobado_inversor: false,
           aprobado_inversor_at: null,
           historial_cambios: initialHistory,
           acta_inmutable_json: null,
           acta_sha256: null,
-          is_locked: false,
+          locked_at: null,
           created_at: nowIso,
           updated_at: nowIso,
         };
@@ -485,7 +507,7 @@ export default function NegotiationBoardPage() {
   const visibleTerms =
     filterCat === 'Todas' ? terms : terms.filter((term) => term.categoria === filterCat);
 
-  const sealedCount = terms.filter((t) => t.is_locked).length;
+  const sealedCount = terms.filter((t) => Boolean(t.locked_at)).length;
 
   return (
     <AppShell>
@@ -570,17 +592,16 @@ export default function NegotiationBoardPage() {
         ) : (
           <div className="space-y-4">
             {visibleTerms.map((term) => {
-              const isEditing = editingId === term.id_clausula;
-              const isBusy = busyId === term.id_clausula;
-              const showHist = Boolean(expandedHistory[term.id_clausula]);
+              const isLocked = Boolean(term.locked_at);
+              const isEditing = editingId === term.id;
+              const isBusy = busyId === term.id;
+              const showHist = Boolean(expandedHistory[term.id]);
 
               return (
                 <article
-                  key={term.id_clausula}
+                  key={term.id}
                   className={`apple-card rounded-3xl p-5 sm:p-6 space-y-4 border ${
-                    term.is_locked
-                      ? 'border-emerald-500/35'
-                      : 'border-transparent'
+                    isLocked ? 'border-emerald-500/35' : 'border-transparent'
                   }`}
                 >
                   {/* Clause Header */}
@@ -588,7 +609,7 @@ export default function NegotiationBoardPage() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="px-2.5 py-0.5 rounded-md bg-black/8 dark:bg-white/10 font-mono text-[11px] font-semibold">
-                          {term.codigo_clausula}
+                          {term.id_clausula}
                         </span>
                         <span className="px-2.5 py-0.5 rounded-full bg-blue-500/12 text-blue-600 dark:text-blue-400 text-[11px] font-semibold">
                           {term.categoria}
@@ -602,7 +623,7 @@ export default function NegotiationBoardPage() {
                                 : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
                           }`}
                         >
-                          {term.is_locked && <Lock className="w-3 h-3" />}
+                          {isLocked && <Lock className="w-3 h-3" />}
                           {term.estado.toUpperCase()}
                         </span>
                       </div>
@@ -613,23 +634,23 @@ export default function NegotiationBoardPage() {
                     <div className="flex flex-wrap items-center gap-2 text-[11px]">
                       <span
                         className={`px-2.5 py-1 rounded-full font-medium inline-flex items-center gap-1 ${
-                          term.aprobado_titular_por
+                          term.aprobado_titular
                             ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                             : 'bg-black/5 dark:bg-white/8 text-neutral-500'
                         }`}
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        Titular: {term.aprobado_titular_por ? 'Aprobado' : 'Pendiente'}
+                        Titular: {term.aprobado_titular ? 'Aprobado' : 'Pendiente'}
                       </span>
                       <span
                         className={`px-2.5 py-1 rounded-full font-medium inline-flex items-center gap-1 ${
-                          term.aprobado_inversor_por
+                          term.aprobado_inversor
                             ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                             : 'bg-black/5 dark:bg-white/8 text-neutral-500'
                         }`}
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        Inversor: {term.aprobado_inversor_por ? 'Aprobado' : 'Pendiente'}
+                        Inversor: {term.aprobado_inversor ? 'Aprobado' : 'Pendiente'}
                       </span>
                     </div>
                   </div>
@@ -674,7 +695,7 @@ export default function NegotiationBoardPage() {
                   </div>
 
                   {/* Sealed SHA-256 Strip */}
-                  {term.is_locked && term.acta_sha256 && (
+                  {isLocked && term.acta_sha256 && (
                     <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                       <div className="min-w-0">
                         <div className="font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
@@ -701,7 +722,7 @@ export default function NegotiationBoardPage() {
                       onClick={() =>
                         setExpandedHistory((prev) => ({
                           ...prev,
-                          [term.id_clausula]: !prev[term.id_clausula],
+                          [term.id]: !prev[term.id],
                         }))
                       }
                       className="inline-flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white cursor-pointer"
@@ -710,7 +731,7 @@ export default function NegotiationBoardPage() {
                       <span>Historial de cambios ({term.historial_cambios?.length ?? 0})</span>
                     </button>
 
-                    {!term.is_locked && canActExecutive && (
+                    {!isLocked && canActExecutive && (
                       <div className="flex flex-wrap items-center gap-2">
                         {isEditing ? (
                           <>
@@ -752,7 +773,7 @@ export default function NegotiationBoardPage() {
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               Aprobar ({profile?.role === 'owner' ? 'Titular' : 'Inversor'})
                             </button>
-                            {!isSupabaseConfigured && term.aprobado_titular_por && !term.aprobado_inversor_por && (
+                            {!isSupabaseConfigured && term.aprobado_titular && !term.aprobado_inversor && (
                               <button
                                 disabled={isBusy}
                                 onClick={() => handleDecision(term, 'aceptado', true)}
@@ -776,18 +797,18 @@ export default function NegotiationBoardPage() {
                       ) : (
                         term.historial_cambios.map((h, i) => (
                           <div
-                            key={`${term.id_clausula}-hist-${i}`}
+                            key={`${term.id}-hist-${i}`}
                             className="text-xs flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/3 dark:bg-white/4"
                           >
                             <div>
                               <span className="font-semibold">{h.actor_name}</span>{' '}
                               <span className="text-neutral-500 uppercase text-[10px]">
-                                ({h.actor_role})
+                                ({h.party})
                               </span>{' '}
-                              — {h.summary}
+                              — {h.note || h.action}
                             </div>
                             <span className="text-[11px] text-neutral-500" suppressHydrationWarning>
-                              {new Date(h.at).toLocaleString()}
+                              {new Date(h.timestamp).toLocaleString()}
                             </span>
                           </div>
                         ))
@@ -809,7 +830,7 @@ export default function NegotiationBoardPage() {
               <div>
                 <h3 className="text-base font-semibold flex items-center gap-2">
                   <ShieldCheck className="w-5 h-5 text-emerald-500" />
-                  Acta Inmutable Firmada — {selectedDeed.codigo_clausula}
+                  Acta Inmutable Firmada — {selectedDeed.id_clausula}
                 </h3>
                 <p className="text-xs font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 break-all">
                   SHA-256: {selectedDeed.acta_sha256}

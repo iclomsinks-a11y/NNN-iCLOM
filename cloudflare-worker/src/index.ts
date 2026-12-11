@@ -38,11 +38,11 @@ function applyCorsHeaders(headers: Headers, request: Request): void {
   headers.set(
     'Access-Control-Allow-Headers',
     request.headers.get('access-control-request-headers') ||
-      'authorization, x-client-info, apikey, content-type, range, prefer, x-upsert, accept-profile, content-profile'
+      'authorization, x-client-info, apikey, content-type, range, prefer, x-upsert, accept-profile, content-profile, tus-resumable, upload-length, upload-metadata, upload-offset, upload-concat, x-http-method-override'
   );
   headers.set(
     'Access-Control-Expose-Headers',
-    'content-range, content-length, etag, content-disposition, x-watermark-stamp, x-document-id'
+    'content-range, content-length, etag, content-disposition, x-watermark-stamp, x-document-id, location, upload-offset, upload-length, tus-resumable'
   );
   headers.set('Access-Control-Max-Age', '86400');
   headers.set('Vary', 'Origin');

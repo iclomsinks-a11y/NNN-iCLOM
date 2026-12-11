@@ -222,23 +222,17 @@ export default function AdminPage() {
     if (!isOwner || !profile) return;
     const supabase = getSupabaseClient();
     const existing = channelMembers.find(
-      (m) => m.user_id === targetUserId && m.channel_id === channelId && !m.revoked_at
+      (m) => m.user_id === targetUserId && m.channel_id === channelId
     );
 
     if (existing) {
       const { error: revErr } = await supabase
         .from('channel_members')
-        .update({ revoked_at: new Date().toISOString(), can_read: false, can_write: false })
+        .delete()
         .eq('id', existing.id);
 
       if (!revErr) {
-        setChannelMembers((prev) =>
-          prev.map((m) =>
-            m.id === existing.id
-              ? { ...m, revoked_at: new Date().toISOString(), can_read: false, can_write: false }
-              : m
-          )
-        );
+        setChannelMembers((prev) => prev.filter((m) => m.id !== existing.id));
         setFeedback('Acceso al canal revocado inmediatamente.');
       }
       return;
@@ -255,12 +249,10 @@ export default function AdminPage() {
         {
           channel_id: channelId,
           user_id: targetUserId,
-          can_read: true,
-          can_write: true,
+          can_post: true,
           invited_by: profile.id,
           invited_at: nowIso,
           expires_at: expiresAt,
-          revoked_at: null,
         },
         { onConflict: 'channel_id,user_id' }
       )
@@ -561,8 +553,7 @@ export default function AdminPage() {
                         <div className="flex flex-wrap gap-2">
                           {channels.map((ch) => {
                             const membership = channelMembers.find(
-                              (m) =>
-                                m.user_id === u.id && m.channel_id === ch.id && !m.revoked_at
+                              (m) => m.user_id === u.id && m.channel_id === ch.id
                             );
                             return (
                               <button
@@ -577,7 +568,7 @@ export default function AdminPage() {
                               >
                                 {ch.name_es}
                                 {membership && (
-                                  <span className="ml-1.5 text-[10px] opacity-85">
+                                  <span className="ml-1.5 text-[10px] opacity-85" suppressHydrationWarning>
                                     (desde {new Date(membership.invited_at).toLocaleDateString()})
                                   </span>
                                 )}

@@ -179,31 +179,31 @@ export interface GlossaryTerm {
 }
 
 export interface NegotiationChangeEntry {
-  at: string;
+  timestamp: string;
   actor_id?: string | null;
   actor_name: string;
-  actor_role: string;
+  party: string;
   action: string;
-  summary: string;
+  note?: string;
   deed_sha256?: string;
 }
 
 export interface NegotiationTerm {
+  id: string;
   id_clausula: string;
-  codigo_clausula: string;
   titulo: string;
   categoria: NegotiationCategory;
   propuesta_titular: string;
   contrapropuesta_inversor: string;
   estado: NegotiationTermStatus;
-  aprobado_titular_por: string | null;
+  aprobado_titular: boolean;
   aprobado_titular_at: string | null;
-  aprobado_inversor_por: string | null;
+  aprobado_inversor: boolean;
   aprobado_inversor_at: string | null;
   historial_cambios: NegotiationChangeEntry[];
   acta_inmutable_json: Record<string, unknown> | null;
   acta_sha256: string | null;
-  is_locked: boolean;
+  locked_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -215,12 +215,9 @@ export interface CadAnnotation {
   author_name?: string;
   label: string;
   note: string;
-  coord_x: number;
-  coord_y: number;
-  coord_z: number;
-  normal_x?: number;
-  normal_y?: number;
-  normal_z?: number;
+  pos_x: number;
+  pos_y: number;
+  pos_z: number;
   severity: 'info' | 'warning' | 'critical';
   created_at: string;
 }
@@ -229,11 +226,9 @@ export interface ChannelMember {
   id: string;
   channel_id: string;
   user_id: string;
-  can_read: boolean;
-  can_write: boolean;
   invited_by: string | null;
   invited_at: string;
   expires_at: string | null;
-  revoked_at: string | null;
+  can_post: boolean;
   created_at: string;
 }

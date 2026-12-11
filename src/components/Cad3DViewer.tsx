@@ -41,9 +41,9 @@ const DEMO_ANNOTATIONS: CadAnnotation[] = [
     author_name: 'Ingeniería iCLOM',
     label: 'Retranqueo perimetral 2.4 mm',
     note: 'Verificar holgura de montaje enrasado con encimera de granito (±0.15 mm).',
-    coord_x: 1.45,
-    coord_y: 0.72,
-    coord_z: 0.92,
+    pos_x: 1.45,
+    pos_y: 0.72,
+    pos_z: 0.92,
     severity: 'warning',
     created_at: '2026-06-01T10:00:00.000Z',
   },
@@ -54,9 +54,9 @@ const DEMO_ANNOTATIONS: CadAnnotation[] = [
     author_name: 'Ingeniería iCLOM',
     label: 'Doble eje hueco (Patente PCT)',
     note: 'Núcleo coaxial de titanio grado 5. Protegido por reivindicación principal #1.',
-    coord_x: 0.0,
-    coord_y: 0.25,
-    coord_z: -0.68,
+    pos_x: 0.0,
+    pos_y: 0.25,
+    pos_z: -0.68,
     severity: 'critical',
     created_at: '2026-06-01T10:05:00.000Z',
   },
@@ -587,7 +587,7 @@ export function Cad3DViewer({
         roughness: 0.25,
       });
       const pin = new THREE.Mesh(geo, mat);
-      pin.position.set(ann.coord_x, ann.coord_y, ann.coord_z);
+      pin.position.set(ann.pos_x, ann.pos_y, ann.pos_z);
       group.add(pin);
     });
 
@@ -619,9 +619,9 @@ export function Cad3DViewer({
         author_name: profile?.full_name ?? 'Equipo iCLOM',
         label: newLabel.trim(),
         note: newNote.trim(),
-        coord_x: pendingPoint.x,
-        coord_y: pendingPoint.y,
-        coord_z: pendingPoint.z,
+        pos_x: pendingPoint.x,
+        pos_y: pendingPoint.y,
+        pos_z: pendingPoint.z,
         severity: newSeverity,
         created_at: new Date().toISOString(),
       };
@@ -635,9 +635,9 @@ export function Cad3DViewer({
             author_id: user.id,
             label: newRecord.label,
             note: newRecord.note,
-            coord_x: newRecord.coord_x,
-            coord_y: newRecord.coord_y,
-            coord_z: newRecord.coord_z,
+            pos_x: newRecord.pos_x,
+            pos_y: newRecord.pos_y,
+            pos_z: newRecord.pos_z,
             severity: newRecord.severity,
           })
           .select('*')
@@ -899,7 +899,7 @@ export function Cad3DViewer({
                     {ann.note && <p className="text-[11px] text-neutral-300 leading-relaxed">{ann.note}</p>}
                     <div className="text-[10px] font-mono text-neutral-400 flex items-center justify-between pt-1 border-t border-white/5">
                       <span>
-                        ({ann.coord_x.toFixed(2)}, {ann.coord_y.toFixed(2)}, {ann.coord_z.toFixed(2)})
+                        ({ann.pos_x.toFixed(2)}, {ann.pos_y.toFixed(2)}, {ann.pos_z.toFixed(2)})
                       </span>
                       <span>{ann.author_name || 'iCLOM'}</span>
                     </div>

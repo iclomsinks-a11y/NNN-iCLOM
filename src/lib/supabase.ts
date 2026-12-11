@@ -110,7 +110,15 @@ export async function fetchEdgeFunctionBinary(
   const arrayBuffer = await res.arrayBuffer();
   const bytes = new Uint8Array(arrayBuffer);
   const blob = new Blob([bytes], { type: contentType });
-  const watermarkStamp = res.headers.get('x-watermark-stamp') || 'CONFIDENCIAL iCLOM';
+  const rawStamp = res.headers.get('x-watermark-stamp');
+  let watermarkStamp = 'CONFIDENCIAL iCLOM';
+  if (rawStamp) {
+    try {
+      watermarkStamp = decodeURIComponent(rawStamp);
+    } catch {
+      watermarkStamp = rawStamp;
+    }
+  }
 
   const disposition = res.headers.get('content-disposition') || '';
   const match = disposition.match(/filename="?([^"]+)"?/i);

@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS public.translation_jobs (
   status text NOT NULL DEFAULT 'queued' CHECK (status IN ('queued', 'processing', 'completed', 'failed')),
   attempts int NOT NULL DEFAULT 0,
   last_error text,
+  completed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
@@ -89,7 +90,7 @@ CREATE TABLE IF NOT EXISTS public.glossary_terms (
   term_es text NOT NULL UNIQUE,
   term_en text NOT NULL,
   term_zh text NOT NULL,
-  category text NOT NULL DEFAULT 'engineering' CHECK (category IN ('engineering', 'legal', 'ip')),
+  category text NOT NULL DEFAULT 'engineering' CHECK (category IN ('engineering', 'legal', 'ip', 'commercial')),
   notes text NOT NULL DEFAULT '',
   is_active boolean NOT NULL DEFAULT true,
   created_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
@@ -364,6 +365,7 @@ CREATE TABLE IF NOT EXISTS public.cad_annotations (
   pos_x double precision NOT NULL,
   pos_y double precision NOT NULL,
   pos_z double precision NOT NULL,
+  severity text NOT NULL DEFAULT 'info' CHECK (severity IN ('info', 'warning', 'critical')),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -383,6 +385,14 @@ CREATE POLICY cad_annotations_insert ON public.cad_annotations
   WITH CHECK (
     author_id = auth.uid()
     AND public.can_read_document(auth.uid(), document_id)
+  );
+
+DROP POLICY IF EXISTS cad_annotations_delete ON public.cad_annotations;
+CREATE POLICY cad_annotations_delete ON public.cad_annotations
+  FOR DELETE TO authenticated
+  USING (
+    author_id = auth.uid()
+    OR public.current_user_role() = 'owner'
   );
 
 -- ----------------------------------------------------------------------------
