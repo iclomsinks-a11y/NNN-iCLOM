@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>iCLOM · Dossier Ejecutivo de Alianza Industrial y Expansión Global</title>
+  <style>
+    :root { --ink:#111113; --muted:#4a4a50; --bg:#f5f5f7; --card:#ffffff; --line:rgba(0,0,0,0.09); --accent:#0071e3; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:32px 16px; background:var(--bg); color:var(--ink); font-family:"Inter","Candara",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:16px; line-height:1.65; }
+    .toolbar { max-width:920px; margin:0 auto 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .btn { background:#111113; color:#fff; border:none; border-radius:999px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer; }
+    .page { max-width:920px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:24px; padding:48px 52px; box-shadow:0 10px 35px rgba(0,0,0,0.05); }
+    .brand-bar { display:flex; align-items:center; justify-content:space-between; padding-bottom:24px; margin-bottom:28px; border-bottom:1px solid var(--line); }
+    .brand-bar img { height:56px; width:56px; object-fit:contain; }
+    .badge { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+    h1 { font-size:30px; line-height:1.2; margin:0 0 12px; letter-spacing:-0.02em; }
+    h2 { font-size:22px; line-height:1.3; margin:34px 0 12px; padding-top:18px; border-top:1px solid var(--line); letter-spacing:-0.01em; }
+    h3 { font-size:18px; margin:22px 0 8px; }
+    p { margin:0 0 12px; color:#242429; }
+    ul, ol { margin:8px 0 16px; padding-left:22px; }
+    li { margin:6px 0; color:#242429; }
+    table { width:100%; border-collapse:collapse; margin:16px 0 22px; font-size:14.5px; }
+    th, td { text-align:left; padding:11px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { font-weight:600; background:#fafafa; }
+    blockquote { margin:14px 0 18px; padding:14px 18px; background:#f5f5f7; border-left:3px solid var(--accent); border-radius:0 12px 12px 0; }
+    blockquote p:last-child { margin-bottom:0; }
+    pre { background:#1c1c1e; color:#f5f5f7; padding:16px 18px; border-radius:14px; overflow-x:auto; font-size:13.5px; line-height:1.5; }
+    code { background:rgba(0,0,0,0.06); padding:2px 6px; border-radius:6px; font-size:0.9em; }
+    pre code { background:none; padding:0; }
+    hr { border:none; border-top:1px solid var(--line); margin:28px 0; }
+    @media print {
+      body { background:#fff; padding:0; }
+      .toolbar { display:none; }
+      .page { border:none; box-shadow:none; padding:0; max-width:none; }
+      h2 { break-after:avoid; }
+      table, blockquote, pre { break-inside:avoid; }
+    }
+    @media (max-width:640px) { .page { padding:26px 20px; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span class="badge">NNNiCLOM · Executive Dossier (ES / 简体中文)</span>
+    <button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
+  </div>
+  <article class="page">
+    <div class="brand-bar">
+      <img src="data:image/png;base64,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" alt="iCLOM">
+      <div class="badge">Confidencial · 机密合作档案</div>
+    </div>
+    <h1>iCLOM · Dossier Ejecutivo de Alianza Industrial y Expansión Global</h1>
+<p><strong>Tecnología Invisible, Superficie Inteligente · 隐形科技，智慧台面</strong>  </p>
+<p><strong>Documento Confidencial de Visión, Producto, Mercado y Alianza Estratégica (España ↔ China ↔ Global)</strong>  </p>
+<p><strong>Preparado para:</strong> Carl (Socio Industrial &amp; Estrategia de Lanzamiento en China)  </p>
+<p><strong>Autor / Inventor &amp; Fundador:</strong> Juan Antonio Abelló Jiménez (<code>iCLOM</code>)  </p>
+<p><strong>Plataforma de Gobernanza:</strong> <code>NNNiCLOM</code> (<code>https://nnniclom.gestarian.com</code>)  </p>
+<p><strong>Fecha:</strong> Noviembre 2026</p>
+<hr>
+<h2>0. Manifiesto Ejecutivo · 执行宣言</h2>
+<p>Durante más de sesenta años, el diseño mundial de cocinas ha evolucionado en mobiliario, iluminación, electrodomésticos integrados y superficies arquitectónicas continuas de piedra sinterizada, mármol y porcelánico. Sin embargo, ha permanecido anclado a una sola contradicción visual sin resolver: <strong>la grifería convencional</strong>.</p>
+<p>Un tubo metálico que sobresale verticalmente en mitad de una isla de cocina rompe la continuidad del espacio entre salón y cocina (<em>LDK</em>), genera ruido visual y limita el uso de la superficie como mesa arquitectónica.</p>
+<p><strong>iCLOM resuelve definitivamente esa contradicción histórica.</strong></p>
+<p>No es una mejora estética sobre un grifo tradicional. Es <strong>el primer sistema de suministro para fregaderos 100 % integrable dentro de una puerta motorizada</strong>, revestida con el mismo material de la encimera:</p>
+<ul>
+<li><strong>Cuando está cerrada:</strong> no ves nada. La encimera es un monolito continuo, limpio y silencioso.</li>
+<li><strong>Cuando se despliega:</strong> emerge una puerta de precisión mecánica suiza con suministro de agua, ósmosis/agua purificada, dosificación oculta de gel y protección sanitaria UVC autónoma.</li>
+</ul>
+<p>Este dossier recoge la visión completa para convertir <strong>iCLOM</strong> —partiendo de nuestro primer lanzamiento conjunto en <strong>China</strong> junto a tu capacidad de mecanizado CNC— en una marca tecnológica global de ultra-lujo capaz de escalar desde la grifería integrada hacia *<em>baños, yates, autocaravanas, islas monolito, cocinas completas y promociones residenciales de diseño propio (</em>iCLOM Living<em>)</em>*.</p>
+<hr>
+<h2>1. Ingeniería de Precisión y Filosofía de Producto · 精密工程与产品哲学</h2>
+<h3>1.1 Cero Moldeo, 100 % Mecanizado CNC Pieza a Pieza (Alta Relojería Aplicada)</h3>
+<p>La diferencia entre un producto de consumo desechable y una pieza de patrimonio arquitectónico está en cómo se fabrica:</p>
+<ul>
+<li><strong>0 % piezas por moldeo o fundición:</strong> cada componente estructural de iCLOM se mecaniza <strong>uno a uno en CNC desde bloque macizo</strong> (Acero Inoxidable de alta densidad 316L o Titanio Grado 5).</li>
+<li><strong>Tolerancias de relojería suiza:</strong> el ajuste del retranqueo de enrasado, los asientos de estanqueidad y el conjunto del doble eje hueco aseguran un movimiento suave, silencioso y repetible durante decenas de miles de ciclos.</li>
+<li><strong>Trazabilidad individual:</strong> cada unidad incorpora número de serie grabado a láser y Pasaporte Técnico de precisión con verificación de materiales y tolerancias.</li>
+</ul>
+<h3>1.2 Durabilidad Extrema y Arquitectura 100 % Desmontable ("Filosofía de Maquinaria Industrial")</h3>
+<p>El mayor fracaso de la tecnología integrada actual en cocinas de lujo ocurre en la postventa: cuando una electroválvula, un sensor o un actuador falla al cabo de los años en un módulo sellado o pegado, el técnico se ve obligado a romper o levantar una encimera de 10.000 €.</p>
+<p>iCLOM fue concebido desde el primer boceto bajo una regla innegociable de ingeniería robusta: <strong>sobredimensionado para durar décadas sin fallos —como la mejor maquinaria industrial— y 100 % desmontable</strong>.</p>
+<ul>
+<li><strong>Sin piezas pegadas ni módulos sellados irreversibles:</strong> cada subsistema (motor paso a paso, electrónica, inclinómetro, cartucho hidráulico, módulo UVC, dosificador, juntas) es extraíble y sustituible en <strong>pasos sencillos y en cuestión de minutos</strong>, sin dañar ni desmontar la encimera de piedra.</li>
+<li><strong>Garantía práctica casi de por vida:</strong> frente a la obsolescencia programada de la electrónica de consumo (como un teléfono móvil que queda obsoleto en dos años), iCLOM está pensado para acompañar a la vivienda durante toda su vida útil con un mantenimiento mínimo de piezas de desgaste.</li>
+<li><strong>Argumento decisivo B2B:</strong> para marmolistas, transformadores de piedra sinterizada, estudios de cocina, astilleros y promotoras, la desmontabilidad total elimina por completo el miedo al servicio postventa.</li>
+</ul>
+<h3>1.3 Control Digital Determinista y Seguridad Antiatrapamiento en 5 Etapas</h3>
+<p>El movimiento de la puerta no depende de resortes imprecisos ni de hidráulicos lentos, sino de <strong>control digital de lazo cerrado</strong>:</p>
+<ul>
+<li><strong>Hardware y firmware determinista:</strong> microcontrolador serie ATmega programado en <strong>C++</strong> puro (sin sistema operativo susceptible de bloqueos), combinado con <strong>motor paso a paso</strong> para control exacto de rampa de aceleración/desaceleración y <strong>inclinómetro magnético de estado sólido</strong> <em>(100 % libre de mercurio y conforme con RoHS / China RoHS)</em> para lectura angular continua.</li>
+<li><strong>Cinco barreras independientes de seguridad antiatrapamiento:</strong></li>
+</ul>
+<ol>
+<li><strong>Velocidad de cierre calibrada por seguridad:</strong> apertura controlada en <strong>7 segundos</strong> (90°) y cierre suave de seguridad en <strong>15 segundos</strong>.</li>
+<li><strong>Contrapeso mecánico equilibrado:</strong> reduce la inercia y la fuerza ejercida ante cualquier contacto accidental.</li>
+<li><strong>Sensor digital de detención e inversión inmediata:</strong> ante la mínima obstrucción durante el recorrido, la centralita invierte al instante el sentido del motor.</li>
+<li><strong>Doble eje hueco pivotante con acoplamiento libre:</strong> el eje del motor y el eje de la puerta desacoplan mecánicamente ante un obstáculo; la puerta queda simplemente apoyada sin poder ejercer presión de cierre.</li>
+<li><strong>Monitorización en tiempo real de intensidad de corriente:</strong> cualquier desviación respecto al perfil de consumo memorizado dispara la parada y reapertura inmediata.</li>
+</ol>
+<ul>
+<li><strong>Seguridad infantil en ergonomía:</strong> el accionamiento táctil de cierre se sitúa en la zona superior del canto de la puerta, fuera del alcance natural de niños pequeños.</li>
+</ul>
+<h3>1.4 Protección Sanitaria UVC de 260 nm y Multifuncionalidad Oculta</h3>
+<ul>
+<li><strong>Ciclo germicida autónomo:</strong> luz UVC de <strong>260 nm</strong> que ejecuta automáticamente un ciclo nocturno de <strong>10 minutos</strong> (programado por defecto a las 04:00 AM), neutralizando bacterias, hongos y virus (<em>E. coli, Salmonella, Listeria</em>).</li>
+<li><strong>Bloqueo físico redundante:</strong> doble sensor de inclinación de estado sólido que impide físicamente el encendido del emisor UVC salvo con la puerta 100 % cerrada.</li>
+<li><strong>Superficie libre de botes y grifos auxiliares:</strong> integración directa de agua purificada por ósmosis y dosificador de gel lavavajillas oculto alimentado desde depósito inferior invisible.</li>
+</ul>
+<hr>
+<h2>2. La Colección Actual y Posicionamiento de Ultra-Lujo · 产品系列与高奢定价策略</h2>
+<h3>2.1 Las Tres Series Fundacionales</h3>
+<table><thead><tr><th>Serie</th><th>Material y Filosofía</th><th>Prestaciones Clave</th><th>Público Objetivo</th></tr></thead><tbody>
+<tr><td><strong>V 1.0</strong></td><td><strong>Minimalismo Eficaz</strong> · Acero Inoxidable CNC</td><td>Sistema de puerta motorizada 100 % integrable, revestible en el material de la encimera, 5 etapas antiatrapamiento, mantenimiento desmontable.</td><td>Estudios de cocina de diseño, reformas contemporáneas, <em>campers</em> premium, promociones boutique.</td></tr>
+<tr><td><strong>V 2.0</strong></td><td><strong>Orden Total</strong> · Acero Inox CNC + Salud + Smart</td><td>Todo V 1.0 + agua potable/ósmosis integrada + dosificador de gel oculto + desinfección autónoma UVC 260 nm + conectividad Smart opcional.</td><td><strong>Núcleo principal de volumen (60–70 % de ingresos).</strong> Viviendas de lujo, cocinas abiertas LDK, mercado residencial premium en China, UE y EE. UU.</td></tr>
+<tr><td><strong>Titanium Series</strong></td><td><strong>Gama Ultra-Premium</strong> · Titanio Grado 5 Macizo</td><td>Mecanizado integral en Titanio Grado 5 aeroespacial, edición numerada con certificado de precisión, máxima resistencia a corrosión, opciones <em>Bespoke</em>.</td><td><strong>Producto Halo.</strong> Villas de lujo, superyates, hoteles 5★ gran lujo y <em>flagship showrooms</em>.</td></tr>
+</tbody></table>
+<h3>2.2 Estrategia Coherente de Precios (Ultra-Lujo sin Mercado Gris)</h3>
+<p>El posicionamiento de iCLOM responde a una lógica de valor clara: <strong>si millones de consumidores pagan 1.500 € cada dos años por un smartphone desechable, una pieza de ingeniería mecánica eterna mecanizada en bloque sólido, reparable de por vida, pertenece por derecho propio al segmento de la alta relojería arquitectónica</strong>.</p>
+<p>Para proteger la marca y a nuestros distribuidores en todos los continentes, evitamos diferencias extremas de tarifa dentro de un mismo mercado único (como la UE, donde la libre circulación generaría reventa paralela si un país costase el doble que el vecino). En su lugar, aplicamos *<em>tarifa base sólida de ultra-lujo + ajuste justificado por certificaciones/aranceles fuera de Europa + personalización </em>Bespoke***:</p>
+<table><thead><tr><th>Serie</th><th>España / Tarifa Base UE</th><th>China (Canal 高定)*</th><th>EE. UU. (USD)</th></tr></thead><tbody>
+<tr><td><strong>V 1.0</strong></td><td><strong>3.990 € – 4.500 €</strong></td><td><strong>¥36.800 – ¥42.800</strong></td><td><strong>$4,650 – $5,200</strong></td></tr>
+<tr><td><strong>V 2.0</strong></td><td><strong>6.990 € – 7.900 €</strong></td><td><strong>¥62.800 – ¥72.800</strong></td><td><strong>$7,950 – $8,900</strong></td></tr>
+<tr><td><strong>Titanium Series</strong></td><td><strong>28.000 €</strong> <em>(Edición Numerada)</em></td><td><strong>¥248.000 – ¥288.000</strong></td><td><strong>$32,000 – $35,000</strong></td></tr>
+</tbody></table>
+<p><em>\</em>En los mercados de mayor poder adquisitivo (Suiza, EE. UU., ciudades Tier-1 en China, Oriente Medio, Mónaco/Náutica), el ticket medio se multiplica de forma natural mediante <strong>ediciones Bespoke</strong> (acabados PVD/DLC, versión Marina certificada, integración completa en isla monolito y paquete Concierge).*</p>
+<h3>2.3 Arquitectura de Márgenes para el Canal B2B</h3>
+<p>Para que los mejores estudios de cocinas y distribuidores conviertan a iCLOM en su producto estrella:</p>
+<ul>
+<li><strong>Estudio de cocinas / Interiorista / Marmolista (<code>Showroom</code>):</strong> margen comercial del <strong>30 % – 35 %</strong> sobre PVP.</li>
+<li><strong>Socio Distribuidor Nacional / Master Partner (China):</strong> estructura mayorista del <strong>45 % – 55 %</strong> sobre PVP, permitiendo cubrir demostración en feria, red de <em>showrooms</em>, soporte técnico y margen neto atractivo.</li>
+<li><strong>Ingresos recurrentes complementarios:</strong> kits CNC de enrasado para marmolistas, módulos de actualización Smart/Wi-Fi, cartuchos UVC y repuestos modulares de cambio rápido.</li>
+</ul>
+<hr>
+<h2>3. La Puerta como Plataforma: Una "Fábrica Continua de Patentes" · 门体作为专利孵化平台</h2>
+<p>Este es probablemente el activo estratégico más valioso de todo el proyecto para un socio industrial e inversor: <strong>un grifo tradicional es un callejón sin salida tecnológico; la puerta de iCLOM es un espacio físico de oro</strong>.</p>
+<p>Al contar con volumen estructural interno protegido, estanco y accesible, la puerta permite incorporar sucesivas generaciones tecnológicas <strong>cada una susceptible de generar nuevas patentes de invención y modelos de utilidad</strong>, renovando nuestra ventaja competitiva durante décadas:</p>
+<ol>
+<li><strong>Generación Actual (Base Mecánica y Sanitaria):</strong> Doble eje hueco con embrague libre, retranqueo de enrasado perfecto, seguridad de 5 etapas, inclinómetro magnético, UVC 260 nm, ósmosis y gel oculto.</li>
+<li><strong>Conectividad, Control Digital y Mantenimiento Inteligente (Wi-Fi + App):</strong></li>
+</ol>
+<ul>
+<li><strong>Arquitectura segura desacoplada:</strong> el núcleo físico y de seguridad permanece en microcontrolador determinista C++ (iCLOM <strong>siempre funciona al 100 % aunque no haya Wi-Fi o caiga el router</strong>), mientras un módulo auxiliar aporta conectividad <strong>Wi-Fi / BLE / Matter / Apple HomeKit / Huawei HarmonyOS (<code>鸿蒙智联</code>)</strong>.</li>
+<li><strong>Autodiagnóstico predictivo en App:</strong> lectura de corriente del motor paso a paso, conteo de ciclos, estado del filtro de agua, nivel de gel y horas de la lámpara UVC.</li>
+<li><strong>Mantenimiento guiado en pasos sencillos:</strong> la App avisa al usuario o técnico exactamente qué módulo sustituir y muestra la guía visual en 3 pasos, con pedido directo del recambio oficial.</li>
+<li><strong>Dosificación y temperatura programables:</strong> comandos como <em>"dispensar 500 ml de agua purificada a 85 °C"</em> (un argumento imbatible en la cultura del té en China).</li>
+</ul>
+<ol>
+<li><strong>Futuras Líneas de Patente dentro de la Puerta (I+D Protegido):</strong></li>
+</ol>
+<ul>
+<li>Agua instantánea fría, con gas y a punto de ebullición integrada en puerta.</li>
+<li>Módulo generador de <strong>agua con microburbujas / ozono</strong> para limpieza libre de pesticidas en frutas y verduras (demanda masiva en Asia).</li>
+<li>Sensores en línea de calidad del agua (TDS, pH, caudal y temperatura en tiempo real).</li>
+<li>Apertura sin contacto (radar mmWave / gesto / voz) e iluminación arquitectónica integrada en el canto.</li>
+<li>*<em>Kits de actualización (</em>Retrofit<em>):</em>* clientes de <code>V 1.0</code> podrán actualizar su puerta con módulos futuros sin cambiar el chasis empotrado en su encimera.</li>
+</ul>
+<hr>
+<h2>4. Potencial Tri-Continental: China · Europa · Estados Unidos · 三大洲市场战略</h2>
+<h3>4.1 China — Mercado de Lanzamiento y Escala Industrial (Prioridad 1)</h3>
+<p>China reúne en 2026 la tormenta perfecta para iCLOM:</p>
+<ul>
+<li><strong>Dominio absoluto de la piedra sinterizada (<code>岩板</code>):</strong> es el país donde más cocinas se fabrican con encimeras continuas de piedra técnica, donde las tapas manuales de "fregadero invisible" (<code>隐形水槽</code>) ya son tendencia masiva, pero aún carecen de una solución mecánica integrada de verdad.</li>
+<li><strong>Cultura sanitaria del agua y UVC (<code>母婴级健康厨房</code>):</strong> la desinfección UVC y el agua purificada integrada multiplican el valor percibido de la <code>V 2.0</code>.</li>
+<li><strong>Cultura del estatus material:</strong> el <strong>Titanio Grado 5 (<code>五级钛</code>)</strong> conecta directamente con el segmento de lujo chino.</li>
+<li><strong>Canal de entrada óptimo:</strong> evitar la guerra de precios de comercio electrónico masivo y entrar de la mano del canal <strong>Alta Personalización (<code>高定全屋定制</code>)</strong> (marcas de cocinas de autor, grandes transformadores de piedra de Guangdong/Foshan y estudios de interiorismo Tier-1 en Shanghái, Shenzhen, Pekín y Hangzhou), con debut estrella en <strong>KBC Shanghai</strong>.</li>
+</ul>
+<h3>4.2 Europa — Pedigrí de Marca, Alta Arquitectura y Náutica de Lujo</h3>
+<ul>
+<li><strong>Ancla de prestigio global:</strong> el sello <em>"Invención y Patente Original Europea · Precisión de Alta Relojería"</em> es el multiplicador que permite cobrar precios de lujo tanto en China como en EE. UU.</li>
+<li><strong>Escaparates clave:</strong> debut en <strong>EuroCucina (Milán)</strong>, estudios de arquitectura y cocinas de alta gama en España, Alemania, Suiza, Francia, Italia y Reino Unido.</li>
+<li><strong>Nicho inmediato de altísimo margen:</strong> astilleros de yates y superyates en Italia, Países Bajos, Alemania y España (donde el Titanio Grado 5 brilla por resistencia marina y aprovechamiento de espacio).</li>
+</ul>
+<h3>4.3 Estados Unidos — Máxima Monetización de Patentes, <em>Smart Home</em> y <em>Branded Residences</em></h3>
+<ul>
+<li><strong>Mercado de reformas de mayor ticket medio del mundo:</strong> cocinas residenciales de lujo entre $80,000 y $250,000+ donde un equipamiento de $8,000–$35,000 encaja con naturalidad.</li>
+<li><strong>Ecosistemas de hogar conectado:</strong> altísima demanda de compatibilidad nativa con Apple HomeKit, Matter y Alexa.</li>
+<li><strong>Dos gigantes verticales propios:</strong> la mayor industria mundial de <strong>embarcaciones recreativas</strong> (Florida, California) y <strong>autocaravanas / Luxury RVs</strong> (donde convertir el fregadero en superficie de trabajo plana añade valor inmediato), además de <strong>KBIS (Las Vegas)</strong> y promotoras de <em>Branded Residences</em> en Miami, Nueva York y Los Ángeles.</li>
+</ul>
+<hr>
+<h2>5. Plan Maestro de Expansión: Del Componente a la Urbanización · 全球扩张四阶段蓝图</h2>
+<pre><code>
+[FASE 1: Core Hardware] ──▶ [FASE 2: Verticales de Alto Margen] ──▶ [FASE 3: Isla y Cocina iCLOM] ──▶ [FASE 4: iCLOM Living]
+ V1.0 · V2.0 · Titanium       Baños 5★ · Yates · Caravanas/RVs       Isla Monolito + Mobiliario       Viviendas y Urbanizaciones
+ (Años 1–2)                   (Años 2–3)                             (Años 3–5)                       (Años 5+ · Asset-Light)
+</code></pre>
+<ol>
+<li><strong>Fase 1 (Años 1–2) — Dominio del Corazón Tecnológico:</strong></li>
+</ol>
+<p>   Lanzamiento y consolidación industrial de <code>V 1.0</code>, <code>V 2.0</code> y <code>Titanium Series</code>. Establecimiento de la cadena CNC de precisión, certificaciones clave y primeros <em>showrooms</em> insignia en China y Europa.</p>
+<ol>
+<li><strong>Fase 2 (Años 2–3) — Conquista de Verticales Especializados (mismo núcleo, nuevos mercados):</strong></li>
+</ol>
+<ul>
+<li><strong><code>iCLOM Bath</code>:</strong> lavabos minimalistas invisibles para suites residenciales y cadenas hoteleras de 5 estrellas (contratos recurrentes <em>Contract</em>).</li>
+<li><strong><code>iCLOM Marine</code>:</strong> versión en Titanio Grado 5 sellada IP67 para yates, catamaranes y superyates.</li>
+<li><strong><code>iCLOM Mobility</code>:</strong> versión ligera de bajo consumo 12V/24V DC para autocaravanas, campers de expedición y <em>motorhomes</em> de lujo.</li>
+</ul>
+<ol>
+<li><strong>Fase 3 (Años 3–5) — La Isla de Cocina Monolito y la Cocina Completa iCLOM:</strong></li>
+</ol>
+<p>   Integración de la puerta iCLOM con encimera de piedra sinterizada, inducción invisible bajo encimera, extracción oculta y mobiliario arquitectónico completo bajo un lenguaje estético único (<strong>ticket por proyecto de 30.000 € a 150.000 €+</strong>).</p>
+<ol>
+<li><strong>Fase 4 (Años 5+) — Modelo de Vivienda y Urbanizaciones <code>iCLOM Living</code>:</strong></li>
+</ol>
+<p>   Salto al modelo inmobiliario <em>Branded Residences</em> (similar al posicionamiento de firmas de diseño de prestigio en el sector residencial): <strong>sin asumir el riesgo del ladrillo ni comprar suelo</strong>, iCLOM aporta el concepto arquitectónico integral (cocina, baños, tecnología invisible y patentes) a promotoras en Europa, China, EE. UU. y Oriente Medio mediante acuerdos de licencia de marca y equipamiento completo para promociones de 50 a 500 viviendas.</p>
+<hr>
+<h2>6. Análisis Objetivo: Ventajas Competitivas y Retos a Gestionar · 优势与风险管控</h2>
+<p>Para que una alianza industrial tenga éxito real, ambos socios deben mirar tanto las oportunidades como los riesgos de ejecución con total transparencia:</p>
+<h3>Fortalezas Competitivas (Pros)</h3>
+<ol>
+<li><strong>Diferenciación visual instantánea:</strong> el producto se explica solo en 5 segundos ante cualquier arquitecto, inversor o cliente final.</li>
+<li><strong>Barrera mecánica + electrónica + patentable:</strong> no es un diseño fácil de copiar bien sin respetar tolerancias CNC ni el control de 5 etapas.</li>
+<li><strong>Arquitectura 100 % desmontable:</strong> convierte la mayor debilidad de la competencia (reparabilidad) en nuestra principal ventaja B2B.</li>
+<li><strong>Escalabilidad multisectorial:</strong> el mismo ADN tecnológico monetiza en 4 industrias distintas (Cocina, Baño/Hoteles, Náutica y Caravaning).</li>
+<li><strong>Márgenes de lujo industrial:</strong> mecanizado CNC y posicionamiento europeo permiten operar muy lejos de la guerra de precios.</li>
+</ol>
+<h3>Retos Industriales y cómo los resolvemos juntos (Contras Mitigados)</h3>
+<ol>
+<li><strong>Industrialización de la electrónica y certificaciones:</strong></li>
+</ol>
+<ul>
+<li><em>Reto:</em> pasar de prototipo ATmega a PCB industrial con drivers ultrasilenciosos (ej. TMC <em>StealthChop</em>), protección contra humedad IP65/IP67, compatibilidad electromagnética (EMC) y certificaciones por territorio (<strong>CCC/GB</strong> en China, <strong>CE/RoHS/KTW</strong> en UE, <strong>UL/NSF/FCC</strong> en EE. UU.).</li>
+<li><em>Mitigación:</em> escalonar certificaciones empezando por China + UE en el Año 1 y EE. UU. en el Año 2 con el propio flujo de caja generado.</li>
+</ul>
+<ol>
+<li><strong>Riesgo de instalación milimétrica en obra:</strong></li>
+</ol>
+<ul>
+<li><em>Reto:</em> un error del marmolista al cortar la piedra afectaría la percepción del producto.</li>
+<li><em>Mitigación:</em> suministro obligatorio de <strong>chasis CNC precalibrado</strong> + plantillas CAD digitales para cortadoras CNC + sensor de detección preventiva bajo encimera.</li>
+</ul>
+<ol>
+<li><strong>Protección de Propiedad Intelectual en mercados globales:</strong></li>
+</ol>
+<ul>
+<li><em>Reto:</em> evitar copias en ferias y fábricas tras el lanzamiento.</li>
+<li><em>Mitigación:</em> presentación previa en CNIPA de marca <code>iCLOM</code> y Modelos de Utilidad/Diseño antes de la exposición pública, fragmentación de procesos críticos y firma de acuerdos NNN ejecutables.</li>
+</ul>
+<ol>
+<li><strong>Disciplina de ejecución por fases:</strong></li>
+</ol>
+<ul>
+<li><em>Reto:</em> intentar abrir los 4 horizontes (grifería, baños, barcos, islas, urbanizaciones) simultáneamente agotaría recursos.</li>
+<li><em>Mitigación:</em> foco absoluto en validar industrial y comercialmente <code>V 1.0</code>, <code>V 2.0</code> y <code>Titanium</code> primero; cada fase financia la siguiente.</li>
+</ul>
+<hr>
+<h2>7. Propuesta de Alianza Estratégica <em>Win-Win</em> (Juan Antonio ↔ Carl) · 中西双赢战略合作方案</h2>
+<p>Nuestra alianza combina dos activos complementarios imposibles de replicar por separado:</p>
+<ul>
+<li><strong>Lo que aporta Juan Antonio (España · Fundador e Inventor):</strong></li>
+<li>La invención original, el diseño industrial de precisión, la visión de marca de lujo europeo y las patentes actuales y futuras.</li>
+<li><strong>Dirección Creativa y de Diseño continua</strong> (como fundador independiente / estudio de I+D) para desarrollar <code>V 2.0</code>, <code>Titanium</code>, versiones Baño/Náutica/Mobility, Isla Monolito y <strong>nuevas patentes registrables en China y el mundo</strong>.</li>
+<li><strong>Lo que aporta Carl (China · Socio Industrial y Comercial):</strong></li>
+<li>Capacidad demostrada de <strong>mecanizado CNC de alta precisión</strong> (ya validada con la fabricación impecable del chasis).</li>
+<li>Capital de lanzamiento, certificaciones locales y despliegue comercial en el canal de alta gama de China.</li>
+</ul>
+<h3>Pilares del Acuerdo Equilibrado (<em>Win-Win</em>)</h3>
+<ol>
+<li><strong>Titularidad Europea de Marca y Patentes + Seguridad Total para Carl:</strong></li>
+</ol>
+<ul>
+<li>Todas las patentes actuales y futuras, así como la marca <code>iCLOM</code>, permanecen registradas a nombre del fundador (Juan Antonio). <strong>En el mercado chino de ultra-lujo, este origen y titularidad europea es precisamente lo que justifica precios de ¥40.000 a ¥280.000.</strong></li>
+<li>Para proteger al 100 % la inversión de Carl en China, la sociedad de Carl recibe una <strong>Licencia Exclusiva de fabricación y comercialización en China, registrada oficialmente ante CNIPA (<code>独占实施许可备案</code>)</strong>. Esto blinda su exclusividad territorial durante toda la vigencia del acuerdo y le otorga legitimación legal contra imitadores.</li>
+</ul>
+<ol>
+<li><strong>Fabricación Preferente para Expansión Mundial:</strong></li>
+</ol>
+<ul>
+<li>A medida que consolidemos el lanzamiento en China con los estándares de calidad exigidos y ampliemos patentes en Europa y EE. UU., <strong>la fábrica de Carl tendrá derecho preferente para convertirse en el centro de fabricación CNC de las series globales</strong>, garantizando carga industrial estable y de alto margen a largo plazo.</li>
+</ul>
+<ol>
+<li><strong>Estructura de Retribución Clara y Alineada:</strong></li>
+</ol>
+<ul>
+<li><strong>Fijo anual por Dirección de Diseño e I+D:</strong> retribuye la dedicación continua de Juan Antonio en evolución técnica, soporte a producción, diseño de nuevas líneas y generación de nuevas patentes.</li>
+<li><strong>Royalty por unidad vendida:</strong> porcentaje sobre venta neta con mínimo garantizado por serie (<code>V 1.0</code>, <code>V 2.0</code>, <code>Titanium</code>), asegurando alineación directa: cuanto más crece el volumen y el precio de lujo, más ganan ambos socios.</li>
+</ul>
+<ol>
+<li><strong>Gobernanza Digital Centralizada y Confidencial en <code>NNNiCLOM</code>:</strong></li>
+</ol>
+<ul>
+<li>Toda nuestra colaboración opera bajo un único entorno privado bilingüe Español ↔ Chino Simplificado (<strong><code>https://nnniclom.gestarian.com</code></strong>), con traducción técnica instantánea mediante IA, actas inmutables de acuerdos con huella criptográfica SHA-256, firma digital NNN y bóveda documental con acceso controlado y marcas de agua dinámicas.</li>
+<li><strong>Secuencia ordenada de arranque:</strong> Firma de Acuerdo NNN → Cierre de términos en el canal de Negociación → Registro de marca y Modelos de Utilidad en CNIPA → Desbloqueo inmediato en la bóveda de todos los planos CAD completos (<code>V 1.0</code>, <code>V 2.0</code>, <code>Titanium</code>) para iniciar producción de serie.</li>
+</ul>
+<hr>
+<h2>8. Hoja de Ruta Conjunta (Primeros 18 Meses) · 18个月联合落地路线图</h2>
+<table><thead><tr><th>Trimestre</th><th>Hitos Clave</th></tr></thead><tbody>
+<tr><td><strong>Q1 (Meses 1–3) · Blindaje y Contrato</strong></td><td>Firma NNN + Contrato Marco Dual ES/ZH en <code>NNNiCLOM</code>. Solicitud en CNIPA de marca <code>iCLOM</code> y Modelos de Utilidad/Diseño. Entrega de planos completos en bóveda.</td></tr>
+<tr><td><strong>Q2 (Meses 4–6) · Industrialización CNC &amp; PCB</strong></td><td>Validación de lotes piloto CNC (<code>V1.0</code>, <code>V2.0</code>, <code>Titanium</code>), industrialización de PCB con drivers ultrasilenciosos y bloqueo firmware, inicio ensayos CCC/RoHS/GB.</td></tr>
+<tr><td>*<em>Q3 (Meses 7–9) · Certificación y Primeros </em>Showrooms***</td><td>Cierre de certificaciones chinas. Instalación de primeras unidades en 3–5 <em>flagship showrooms</em> de cocinas de alta gama (<code>高定</code>) y grabaciones demostrativas.</td></tr>
+<tr><td><strong>Q4 (Meses 10–12) · Lanzamiento Oficial en China</strong></td><td>Presentación estelar en <strong>KBC Shanghai</strong> (o evento privado VIP con transformadores de piedra sinterizada). Inicio de ventas comerciales en Tier-1.</td></tr>
+<tr><td><strong>Q5–Q6 (Meses 13–18) · Expansión Global y Verticales</strong></td><td>Apertura de patentes y certificaciones UE/EE. UU. Primeros pilotos de <code>iCLOM Marine</code> (yates) e <code>iCLOM Bath</code> (hoteles 5★), e inicio de diseño de la <strong>Isla Monolito iCLOM</strong>.</td></tr>
+</tbody></table>
+<hr>
+<h2>9. Anexo: Prompts Listos para Generar Ilustraciones (ChatGPT / Google AI Studio)</h2>
+<p>Puedes copiar y pegar cada uno de estos prompts en <strong>Google AI Studio / Gemini</strong> o <strong>ChatGPT</strong> para generar las imágenes fotorrealistas y diagramas técnicos que acompañen este dossier:</p>
+<ol>
+<li><strong>Portada — Encimera Monolito Cerrada vs. Desplegada (Díptico):</strong></li>
+</ol>
+<p>   &gt; <em>Ultra-luxury minimalist open-plan kitchen island crafted from dark veined sintered stone. Split architectural comparison: on the left, a completely seamless flat stone countertop with zero visible faucet or sink obstacles; on the right, a precision motorized flush-mounted door smoothly angled open at 90 degrees revealing an integrated brushed titanium water outlet, hidden soap dispenser, and subtle warm architectural light. Swiss watchmaking precision aesthetic, Apple-inspired studio lighting, 8k architectural photography.</em></p>
+<ol>
+<li><strong>Ingeniería CNC y Desmontabilidad ("Alta Relojería"):</strong></li>
+</ol>
+<p>   &gt; <em>Exploded isometric technical studio render of a precision CNC-machined Grade 5 Titanium motorized concealed kitchen faucet module. Every component is visibly machined from solid metal billet—no cast parts—showing the hollow double pivot shaft, magnetic solid-state inclinometer, silent stepper motor drive, and modular quick-release cartridges. Dark matte #1c1c1e background, crisp studio rim lighting, ultra-detailed industrial engineering diagram.</em></p>
+<ol>
+<li><strong>Titanium Series + Protección UVC 260 nm:</strong></li>
+</ol>
+<p>   &gt; <em>Close-up luxury product photography of a Grade 5 brushed titanium concealed kitchen faucet door closed flush into a white Calacatta sintered stone counter, with a subtle glowing violet-blue 260nm UVC sanitization light line indicating active nocturnal sterilization inside. Clean, minimalist, futuristic luxury home aesthetic.</em></p>
+<ol>
+<li><strong>Expansión Vertical (Yate + Motorhome + Baño Hotel 5★):</strong></li>
+</ol>
+<p>   &gt; <em>Three-panel luxury lifestyle triptych showcasing the same concealed flush-mounted motorized faucet technology across three environments: (1) a superyacht galley overlooking the Mediterranean sea, (2) a high-end luxury expedition motorhome interior with compact flat surface transformation, and (3) a minimalist 5-star hotel suite bathroom in dark stone. Cohesive ultra-luxury architectural photography.</em></p>
+<ol>
+<li><strong>Horizonte 3 y 4 — Isla Monolito iCLOM y Villas <code>iCLOM Living</code>:</strong></li>
+</ol>
+<p>   &gt; <em>Futuristic architectural visualization of a luxury villa open living-dining-kitchen space in Shanghai or Malibu at twilight. Centerpiece is a monolithic floating sintered stone kitchen island featuring invisible induction and a flush concealed iCLOM water door system, seamless indoor-outdoor glass transition, quiet luxury minimalism.</em></p>
+<hr>
+<p><strong>Contacto Directo &amp; Bóveda Segura:</strong>  </p>
+<p><strong>Juan Antonio Abelló Jiménez</strong> · Fundador &amp; Director de Diseño de iCLOM  </p>
+<p>Canal de Negociación Confidencial: <code>https://nnniclom.gestarian.com</code></p>
+  </article>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "gen-lang-client-0987770705"
+  },
+  "targets": {
+    "gen-lang-client-0987770705": {
+      "hosting": {
+        "nnniclom": [
+          "nnniclom-gestarian"
+        ]
+      }
+    }
+  }
+}

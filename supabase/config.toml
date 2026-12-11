@@ -1,0 +1,31 @@
+# ============================================================================
+# NNNiCLOM — Configuración de Supabase Auth & Seguridad JWT / MFA
+# Aplicar también en Supabase Dashboard -> Authentication -> Settings / MFA
+# ============================================================================
+
+project_id = "nnniclom"
+
+[auth]
+enabled = true
+site_url = "https://nnniclom.gestarian.com"
+additional_redirect_urls = [
+  "https://nnniclom.gestarian.com/login",
+  "https://nnniclom-gestarian.web.app/login"
+]
+
+# Ciclo de vida estricto del JWT: máximo 15 minutos (900 segundos)
+jwt_expiry = 900
+
+# Rotación obligatoria de Refresh Tokens con ventana mínima de reutilización
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+
+# Deshabilitar registro abierto; únicamente alta mediante invitación firmada
+enable_signup = false
+
+[auth.mfa]
+max_enrolled_factors = 5
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

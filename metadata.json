@@ -1,0 +1,6 @@
+{
+  "name": "NNNiCLOM · iCLOM Executive Vault",
+  "description": "Plataforma empresarial bilingüe (ES/ZH) de acuerdos NNN, bóveda documental y chat técnico en tiempo real.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

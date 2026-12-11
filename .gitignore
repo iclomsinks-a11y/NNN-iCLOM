@@ -1,0 +1,21 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+/build
+
+# Local env files
+.env
+.env*.local
+!.env.example
+
+# Firebase & Supabase local cache
+/.firebase/
+/supabase/.temp/
+*.log
+npm-debug.log*
+.DS_Store
