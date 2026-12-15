@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   ClipboardCheck,
+  ExternalLink,
   FileText,
   FolderLock,
+  Globe,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -133,6 +135,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
+
+          <div className="pt-2 mt-2 border-t border-black/8 dark:border-white/10">
+            <a
+              href="https://www.iclom.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-[15px] font-medium text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/8 transition-all duration-200"
+            >
+              <span className="flex items-center gap-3 min-w-0">
+                <Globe className="w-4 h-4 shrink-0" />
+                <span className="truncate">www.iclom.com</span>
+              </span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-60" />
+            </a>
+          </div>
         </nav>
 
         <div className="p-4 border-t border-black/8 dark:border-white/10 space-y-3">
@@ -203,6 +220,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </Link>
                 );
               })}
+
+              <div className="pt-2 mt-2 border-t border-black/8 dark:border-white/10">
+                <a
+                  href="https://www.iclom.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/8"
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <Globe className="w-4 h-4 shrink-0" />
+                    <span className="truncate">www.iclom.com</span>
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                </a>
+              </div>
             </nav>
             <button
               onClick={handleSignOut}
