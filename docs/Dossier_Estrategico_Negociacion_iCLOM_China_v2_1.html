@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dossier Estratégico de Negociación — iCLOM China v2.1 Definitiva</title>
+<style>
+  @page { size: A4; margin: 13mm 13mm 15mm 13mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    margin: 0;
+    padding: 24px 16px 48px 16px;
+    font-size: 9.5pt;
+    line-height: 1.44;
+    background: #f1f5f9;
+  }
+  .doc-container {
+    max-width: 920px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 28px 32px;
+    border-radius: 10px;
+    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+  }
+  .toolbar {
+    max-width: 920px;
+    margin: 0 auto 12px auto;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 9pt;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .btn-primary {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+  @media print {
+    body { background: #ffffff; padding: 0; }
+    .doc-container { box-shadow: none; padding: 0; max-width: 100%; border-radius: 0; }
+    .toolbar { display: none !important; }
+  }
+  .banner {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 18px 22px 16px 22px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+  .banner-kicker {
+    font-size: 7.5pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #93c5fd;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .banner h1 {
+    margin: 0 0 4px 0;
+    font-size: 16.5pt;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .banner-sub {
+    font-size: 9.2pt;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    border-top: 1px solid #334155;
+    padding-top: 10px;
+    font-size: 8.3pt;
+  }
+  .meta-label { color: #94a3b8; font-size: 7.2pt; display: block; }
+  .meta-val { color: #ffffff; font-weight: 600; }
+
+  h2 {
+    font-size: 11.2pt;
+    color: #0f172a;
+    border-left: 3.5px solid #2563eb;
+    padding-left: 8px;
+    margin: 15px 0 8px 0;
+    font-weight: 700;
+  }
+  p { margin: 0 0 8px 0; }
+  ul { margin: 4px 0 8px 0; padding-left: 18px; }
+  li { margin-bottom: 3px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 10px 0 12px 0;
+  }
+  .kpi-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-top: 3px solid #0f172a;
+    border-radius: 5px;
+    padding: 9px 10px;
+  }
+  .kpi-title { font-size: 7pt; text-transform: uppercase; color: #64748b; font-weight: 700; letter-spacing: 0.04em; }
+  .kpi-value { font-size: 12.5pt; font-weight: 800; color: #0f172a; margin: 3px 0; }
+  .kpi-desc { font-size: 7.5pt; color: #475569; line-height: 1.3; }
+
+  .pillar {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 9px;
+    page-break-inside: avoid;
+  }
+  .pillar-title {
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 9.6pt;
+    margin-bottom: 4px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 10px 0;
+    font-size: 8.3pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #0f172a;
+    color: #ffffff;
+    text-align: left;
+    padding: 6px 8px;
+    font-weight: 600;
+    font-size: 7.9pt;
+  }
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .num { font-weight: 700; color: #0f172a; white-space: nowrap; }
+
+  .box-note {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 3.5px solid #2563eb;
+    border-radius: 5px;
+    padding: 9px 12px;
+    margin: 10px 0;
+    font-size: 8.6pt;
+    page-break-inside: avoid;
+  }
+  .box-note strong { color: #1e3a8a; }
+
+  .box-warn {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 3.5px solid #dc2626;
+    border-radius: 5px;
+    padding: 9px 12px;
+    margin: 10px 0;
+    font-size: 8.6pt;
+    page-break-inside: avoid;
+  }
+  .box-warn strong { color: #991b1b; }
+
+  .footer-note {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #cbd5e1;
+    font-size: 8pt;
+    color: #64748b;
+  }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn" href="./Dossier_Estrategico_Negociacion_iCLOM_China_v2_1.pdf" target="_blank">Abrir PDF</a>
+  <button class="btn btn-primary" onclick="window.print()">Imprimir / Guardar PDF</button>
+</div>
+
+<div class="doc-container">
+  <div class="banner">
+    <div class="banner-kicker">Dossier Estratégico de Negociación · Versión Definitiva v2.1 (NNNiCLOM)</div>
+    <h1>Marco de Licencia Exclusiva y OEM: iCLOM China</h1>
+    <div class="banner-sub">Modelo Limpio Sin Cogestión (Solo Cocina), Patente EE. UU., 4 Avances I+D, OEM Global y Escalabilidad iCLOM Living</div>
+    <div class="meta-grid">
+      <div><span class="meta-label">Titular / Inventor</span><span class="meta-val">Juan Antonio (España)</span></div>
+      <div><span class="meta-label">Licenciatario / OEM</span><span class="meta-val">Carl (República Popular China)</span></div>
+      <div><span class="meta-label">Activos Protegidos</span><span class="meta-val">PCT ES2012/070492 · Patente EE. UU.</span></div>
+      <div><span class="meta-label">Versión / Fecha</span><span class="meta-val">v2.1 Definitiva · Dic 2026</span></div>
+    </div>
+  </div>
+
+  <h2>1. Arquitectura Económica y Plazos del Acuerdo (Modelo Limpio)</h2>
+  <p>El acuerdo definitivo elimina cualquier fórmula de cogestión o sociedad mixta en territorio chino. El titular aporta el conocimiento, la propiedad industrial y la dirección continua de diseño e innovación; <strong>Carl asume el 100 % de la fabricación, gestión comercial, riesgo operativo y libertad de explotación en China (exclusivamente en el vertical de Cocina).</strong></p>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-title">Canon de Entrada</div>
+      <div class="kpi-value">200.000 €</div>
+      <div class="kpi-desc">Pago inicial neto por licencia exclusiva de Cocina en China.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Dirección Diseño I+D</div>
+      <div class="kpi-value">6.000 €/mes</div>
+      <div class="kpi-desc">Neto (3 años prorrogables) +20 % acumulativo por patente/MU.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Royalty en China</div>
+      <div class="kpi-value">10% / 20% PVP</div>
+      <div class="kpi-desc">10 % con calidad lujo; 20 % sobre PVP si rebaja calidades.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Plazos y Resto Mundo</div>
+      <div class="kpi-value">5 + 3/5 años</div>
+      <div class="kpi-desc">Renovación por éxito; 100 % Resto del Mundo del titular (OEM).</div>
+    </div>
+  </div>
+
+  <h2>2. Pilares Contractuales (Fase 1 — Vertical Cocina)</h2>
+
+  <div class="pillar">
+    <div class="pillar-title">1. Delimitación Territorial, Campo de Aplicación (*Field of Use*) y Reserva Global</div>
+    <p style="margin:0;">La licencia exclusiva en la <strong>República Popular China</strong> queda estrictamente circunscrita al <strong>vertical de Cocina (Fase 1)</strong>. Carl no está autorizado a exportar fuera de China sin Orden de Compra (PO) expresa del titular. Juan Antonio conserva el <strong>100 % de los derechos y beneficios</strong> en Europa, EE. UU. (respaldado por <strong>patente vigente en EE. UU.</strong>) y resto del mundo, incluida la gama <em>Titanium Series</em>.</p>
+  </div>
+
+  <div class="pillar">
+    <div class="pillar-title">2. Canon de Entrada (200.000 €) y Registro Obligatorio en China a Nombre del Inventor</div>
+    <p style="margin:0;">Carl abonará un canon de entrada de <strong>200.000 € netos</strong> en favor del titular y asumirá la obligación contractual de tramitar y registrar en China <strong>directamente a nombre del inventor (Juan Antonio)</strong>: (a) las nuevas patentes/modelos de utilidad y diseños industriales de las mejoras, y (b) la marca <strong>iCLOM</strong> e <strong>iCLOM Living</strong> ante la CNIPA en las clases estratégicas (<strong>Clases 11, 20, 19, 37 y 42</strong>), prohibiendo cualquier registro paralelo por parte de Carl o sus filiales.</p>
+  </div>
+
+  <div class="pillar">
+    <div class="pillar-title">3. Plazos de Licencia y Condiciones de Prórroga (5 + 3 / 5 años)</div>
+    <p style="margin:0;">Duración inicial de <strong>5 años</strong> en China, prorrogable por periodos sucesivos de <strong>3 años (o 5 años)</strong> únicamente si se cumplen cuatro condiciones objetivas: (1) mínimos anuales de ventas/royalties desde el <strong>Año 2</strong>, (2) cero impagos de royalties u honorarios I+D, (3) respeto estricto de calidad, no exportación y PI, y (4) vinculación de la licencia a la cartera viva de patentes, modelos de utilidad, marca CNIPA y <em>know-how</em> continuo.</p>
+  </div>
+
+  <div class="pillar">
+    <div class="pillar-title">4. Dirección de Diseño e I+D (+20 % Acumulativo) y Hoja de Ruta de 4 Avances</div>
+    <p>El titular ejercerá como <strong>Director de Diseño y Mejora de Producto</strong> mediante contrato mercantil internacional (facturación mensual como autónomo desde España, exenta de IVA B2B fuera de la UE), con duración inicial de <strong>3 años prorrogables</strong> y salario base de <strong>6.000 € netos/mes</strong>. Se liberarán de forma escalonada <strong>4 avances técnicos pendientes</strong> que extienden la protección efectiva de la familia de patentes:</p>
+    <ul>
+      <li><strong>Regla de prioridad:</strong> Ningún plano o prototipo de los 4 avances se entrega a fábrica antes de presentar la solicitud de patente/MU a nombre de Juan Antonio.</li>
+      <li><strong>Cero cotitularidad:</strong> La participación de la fábrica en prototipos o pruebas no genera copropiedad sobre las patentes resultantes.</li>
+    </ul>
+    <table style="margin-bottom:2px;">
+      <thead>
+        <tr>
+          <th>Hito de Innovación Registrado (Cocina)</th>
+          <th>Cálculo Acumulativo</th>
+          <th>Salario Mensual Neto</th>
+          <th>Salario Anual Neto</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Salario base inicial</td><td>—</td><td class="num">6.000,00 €</td><td>72.000,00 €</td></tr>
+        <tr><td>+1 nueva patente / modelo de utilidad (Avance 1)</td><td>6.000 € × 1,20</td><td class="num">7.200,00 €</td><td>86.400,00 €</td></tr>
+        <tr><td>+2 nuevas patentes / modelos de utilidad (Avance 2)</td><td>7.200 € × 1,20</td><td class="num">8.640,00 €</td><td>103.680,00 €</td></tr>
+        <tr><td>+3 nuevas patentes / modelos de utilidad (Avance 3)</td><td>8.640 € × 1,20</td><td class="num">10.368,00 €</td><td>124.416,00 €</td></tr>
+        <tr><td>+4 nuevas patentes / modelos de utilidad (Avance 4)</td><td>10.368 € × 1,20</td><td class="num">12.441,60 €</td><td>149.299,20 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="page-break"></div>
+
+  <h2>3. Anexo OEM — Fabricación Preferente para Resto del Mundo</h2>
+  <p>Para que Carl amortice moldes y líneas CNC con volumen global desde el inicio, su fábrica actuará como <strong>fabricante OEM preferente</strong> para abastecer las ventas del titular fuera de China (incluyendo EE. UU. y Europa), mediante un <strong>Anexo OEM independiente</strong> de <strong>3 años prorrogables (2–3 años)</strong> sujeto a:</p>
+  <ul>
+    <li><strong>Exclusividad comercial del titular:</strong> Carl solo fabrica bajo <strong>Orden de Compra (PO)</strong> expresa de Juan Antonio y envía únicamente a los destinos designados. Prohibición absoluta de venta directa o mercado gris.</li>
+    <li><strong>Calidad y certificaciones a nombre de iCLOM:</strong> Cumplimiento estricto de estándares técnicos del inventor e inspección pre-embarque. Todas las certificaciones internacionales (<strong>CE, cUPC, NSF/ANSI</strong>) se emiten a nombre de <strong>Juan Antonio / iCLOM</strong>.</li>
+    <li><strong>Precio pactado y cláusula de escape (<em>dual-sourcing</em>):</strong> Suministro a coste real verificado o <em>cost-plus</em> acotado. Si la fábrica incumple calidad, plazos o precio competitivo (o en la línea <em>Titanium Series</em>), el titular queda libre para fabricar en Europa o con un segundo proveedor sin penalización.</li>
+  </ul>
+
+  <h2>4. Estándar de Calidad, Royalties y Penalización por Gama Baja</h2>
+  <p>El royalty se vincula al cumplimiento de los criterios técnicos de calidad marcados por el inventor. Si Carl fabrica una versión barata sin dichos estándares, se activa automáticamente el recargo sobre el <strong>PVP en China</strong>, permaneciendo inalterable el canon de entrada de 200.000 €.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Escenario Operativo / Societario</th>
+        <th>Canon / Pago Único</th>
+        <th>Royalty Estándar Lujo</th>
+        <th>Royalty Gama Barata (PVP)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Base: Explotación por Carl</strong></td>
+        <td>200.000 € (Entrada)</td>
+        <td class="num">10 % beneficio / ventas</td>
+        <td class="num">20 % sobre PVP en China</td>
+      </tr>
+      <tr>
+        <td><strong>Entrada de Nuevo Socio (Parcial)</strong></td>
+        <td>Canon exponencial (×3/año)</td>
+        <td class="num">15 % (+50 % incremento)</td>
+        <td class="num">30 % sobre PVP (+50 %)</td>
+      </tr>
+      <tr>
+        <td><strong>Venta Total de la Explotación</strong></td>
+        <td>Canon exponencial (×3/año)</td>
+        <td class="num">20 % (+100 % / el doble)</td>
+        <td class="num">40 % sobre PVP (+100 %)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. Blindaje de Transferencia, Nuevos Socios y Retracto</h2>
+  <p><strong>A. Canon Exponencial de Transferencia para Nuevos Socios:</strong> Si un socio financiero (interno o externo) desea asumir toda o parte de la explotación en China, abonará directamente al titular un canon exponencial que parte de <strong>300.000 € en el Año 1</strong> y multiplica por 3 cada año (suma del doble del año anterior):</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Año de Vigencia</th>
+        <th>Fórmula (Suma del Doble del Año Anterior)</th>
+        <th>Canon de Transferencia Exacto</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Año 1</td><td>Base inicial</td><td class="num">300.000 €</td></tr>
+      <tr><td>Año 2</td><td>300.000 € + 600.000 €</td><td class="num">900.000 €</td></tr>
+      <tr><td>Año 3</td><td>900.000 € + 1.800.000 €</td><td class="num">2.700.000 €</td></tr>
+      <tr><td>Año 4</td><td>2.700.000 € + 5.400.000 €</td><td class="num">8.100.000 €</td></tr>
+      <tr><td>Año 5</td><td>8.100.000 € + 16.200.000 €</td><td class="num">24.300.000 €</td></tr>
+    </tbody>
+  </table>
+  <div class="pillar">
+    <div class="pillar-title">B. Retracto Primer Año y Subrogación</div>
+    <p style="margin:0;">En caso de desistimiento unilateral de Carl durante el primer año, el titular retendrá en todo caso el <strong>10 % (20.000 €)</strong>. La devolución del <strong>90 % restante (180.000 €)</strong> queda estrictamente condicionada a la subrogación integral de una empresa sustituta aprobada por el titular que acepte todas las cláusulas vigentes y abone los 200.000 € iniciales.</p>
+  </div>
+
+  <h2>6. Visión de Escalabilidad Multi-Fase ("De la Cocina al Portal")</h2>
+  <p>La ideología <strong>iCLOM</strong> se basa en la integración, el minimalismo y el <strong>ahorro real de espacio habitable</strong>: <em>"entrar por la cocina y salir por la puerta de la urbanización o el portal del bloque"</em>. El contrato inicial abre únicamente la puerta de la Fase 1:</p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%;">Fase</th>
+        <th style="width:37%;">Alcance y Verticales</th>
+        <th style="width:45%;">Régimen Contractual frente a Carl</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Fase 1</strong><br><span style="color:#2563eb;font-weight:600;">Contrato Actual</span></td>
+        <td><strong>Módulo iCLOM Cocina</strong> (+ 4 avances técnicos pendientes) + Anexo OEM Resto del Mundo.</td>
+        <td>Incluido en el marco v2.1 (`200.000 €`, `5 + 3/5 años`, `6.000 €/mes +20 %`, `10 % / 20 % PVP`).</td>
+      </tr>
+      <tr>
+        <td><strong>Fase 2</strong><br><span style="color:#64748b;">Excluida de Fase 1</span></td>
+        <td><strong>iCLOM Baños</strong> (vertical de mayor rentabilidad), <strong>Caravanas (RV)</strong> y <strong>Yates</strong>. Cada uno con funcionalidades y patentes independientes.</td>
+        <td><strong>Excluidos del contrato inicial.</strong> Opción de primera preferencia en China para Carl condicionada a éxito impecable en Fase 1, con <strong>nuevo canon de entrada, patentes y royalties independientes</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Fase 3</strong><br><span style="color:#64748b;">Reservada 100 %</span></td>
+        <td><strong>Isla iCLOM</strong> (mobiliario de cocina) → <strong>Cocina Completa</strong> → <strong>iCLOM Living</strong> (vivienda integral hasta portal/urbanización).</td>
+        <td><strong>Excluidos y 100 % reservados a Juan Antonio.</strong> Libertad total para alianzas globales con fabricantes de mobiliario, constructoras o promotores.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>7. Blindaje NNN, Activos Técnicos y Red Institucional</h2>
+  <div class="box-warn">
+    <strong>BLINDAJE TÉCNICO Y NNN HEREDADO DE v1.0 (OBLIGATORIO EN CONTRATO FINAL):</strong><br>
+    1) <strong>Acuerdo Marco NNN</strong> bilingüe (español/chino) ejecutable ante tribunales de la RPC. 2) <strong>Exclusión expresa de propiedad</strong> sobre planos futuros de I+D, tolerancias críticas (<strong>retranqueo trasero 2–3 mm</strong>, <strong>redondeo R31/R32</strong>, <strong>doble eje hueco</strong>) y <strong>código de control electrónico</strong>, que permanecen como propiedad exclusiva del inventor.
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22%;">Organismo / Nivel</th>
+        <th style="width:45%;">Servicio Específico para Inventores</th>
+        <th style="width:33%;">Contacto Oficial Directo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Andalucía TRADE</strong><br><span style="color:#64748b;">(Junta de Andalucía)</span></td>
+        <td>Servicios Avanzados en Innovación: diagnóstico, registro de patentes, transferencia tecnológica (<em>EEN</em>) y Oficina de Promoción de Negocios en China.</td>
+        <td>andaluciatrade.es<br>Oficina en China (Pekín/Shanghái)</td>
+      </tr>
+      <tr>
+        <td><strong>ICEX + OEPM</strong><br><span style="color:#64748b;">(Gobierno de España)</span></td>
+        <td>Convenio ICEX–OEPM: asesoramiento en patentes/modelos en el exterior y acceso a subvenciones internacionales.</td>
+        <td>icex.es · Tel: (+34) 913 497 100<br>Oficina Pekín: +86 10 6462 8963</td>
+      </tr>
+      <tr>
+        <td><strong>China IP SME Helpdesk</strong><br><span style="color:#64748b;">(Comisión Europea)</span></td>
+        <td>Asesoría confidencial y <strong>100 % gratuita</strong> en PI y contratos en China. Respuesta en 3 días laborables y reuniones 1 a 1.</td>
+        <td>question@china-iprhelpdesk.eu<br>Tel Pekín: +86 (10) 6462 0892</td>
+      </tr>
+      <tr>
+        <td><strong>Red en China</strong><br><span style="color:#64748b;">(Cámara / Consulado)</span></td>
+        <td>Apoyo presencial y despachos bilingües acreditados en derecho mercantil chino para contratos NNN y licencias.</td>
+        <td>Cámara Española: +86 21 6321 3543<br>Embajada Pekín: +86 10 6532 3629</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box-note">
+    <strong>RUTA OPERATIVA RECOMENDADA EN 3 PASOS:</strong> 1) Enviar este esquema v2.1 a <strong>question@china-iprhelpdesk.eu</strong> para validar patente/marca multi-clase en China, canon exponencial `×3/año`, *Field of Use* solo Cocina y Anexo OEM. 2) Solicitar en <strong>Andalucía TRADE</strong> e <strong>ICEX–OEPM</strong> verificación registral de la empresa de Carl. 3) Encargar la redacción bilingüe final (español/chino) con despacho acreditado antes de firmar.
+  </div>
+
+  <div class="footer-note">
+    <strong>Documento preparado para el repositorio privado de NNNiCLOM (NNNiCLOM.gestarian.com) — Módulo: Negociación y Contrato (v2.1 Definitiva).</strong>
+  </div>
+</div>
+
+</body>
+</html>
