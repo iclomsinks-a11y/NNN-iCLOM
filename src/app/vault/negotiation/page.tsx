@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
+  ArrowRight,
   BookOpen,
   ChevronDown,
   ChevronUp,
@@ -11,11 +13,9 @@ import {
   GitBranch,
   Lock,
   Plus,
-  Printer,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { DocumentUploadModal } from '@/components/DocumentUploadModal';
-import { StrategicDossierModal } from '@/components/StrategicDossierModal';
 import { WatermarkedPdfViewer } from '@/components/WatermarkedPdfViewer';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
@@ -50,8 +50,6 @@ export default function NegotiationVaultPage() {
     titleZh: string;
   } | null>(null);
   const [previewDoc, setPreviewDoc] = useState<OpenedPdfPreview | null>(null);
-  const [showDossier, setShowDossier] = useState(false);
-  const [autoPrintDossier, setAutoPrintDossier] = useState(false);
 
   const isOwner = profile?.role === 'owner';
 
@@ -155,7 +153,7 @@ export default function NegotiationVaultPage() {
                   <span>Solo Propietario</span>
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>v2.1 Definitiva</span>
+                <span>v2.1 Definitiva + Galería Técnica</span>
                 <span aria-hidden="true">·</span>
                 <span>Oculto para Partner, Legal e Ingeniería</span>
               </div>
@@ -163,35 +161,21 @@ export default function NegotiationVaultPage() {
                 Dossier Estratégico de Negociación — iCLOM China
               </h2>
               <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed max-w-2xl">
-                Marco de licencia exclusiva versión Cocina, canon de entrada (500.000 €), dirección
-                I+D (+20 % acumulativo), Anexo OEM, estándar técnico 304/316/Ti G5, blindaje
-                transferencia ×3/año, escalabilidad multi-fase y red institucional.
+                Marco de licencia exclusiva versión Cocina (500.000 €), dirección I+D (+20 %
+                acumulativo), Anexo OEM, estándar técnico 304/316/Ti G5, blindaje transferencia
+                ×3/año, escalabilidad multi-fase, red institucional y galería visual.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setAutoPrintDossier(false);
-                  setShowDossier(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap shrink-0"
+              <Link
+                href="/vault/negotiation/dossier"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
               >
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Abrir Dossier v2.1</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAutoPrintDossier(true);
-                  setShowDossier(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-black/6 dark:bg-white/10 text-xs font-medium text-neutral-900 dark:text-neutral-100 hover:bg-black/10 dark:hover:bg-white/15 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                <span>Imprimir / PDF</span>
-              </button>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </section>
         )}
@@ -361,18 +345,6 @@ export default function NegotiationVaultPage() {
           </div>
         )}
       </div>
-
-      {isOwner && showDossier && profile && (
-        <StrategicDossierModal
-          viewerName={profile.full_name}
-          viewerEmail={profile.email}
-          autoPrint={autoPrintDossier}
-          onClose={() => {
-            setShowDossier(false);
-            setAutoPrintDossier(false);
-          }}
-        />
-      )}
 
       {uploadTarget && (
         <DocumentUploadModal

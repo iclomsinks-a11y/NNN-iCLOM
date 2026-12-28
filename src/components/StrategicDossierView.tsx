@@ -1,0 +1,1094 @@
+'use client';
+
+import React, { useState } from 'react';
+import Image, { type StaticImageData } from 'next/image';
+import { Maximize2, Minimize2, Printer, Lock } from 'lucide-react';
+import puertaAbiertaImg from '@/assets/dossier/iclom_puerta_abierta.jpg';
+import corteMotorImg from '@/assets/dossier/iclom_corte_motor_puerta.jpg';
+import inclinometroGt2Img from '@/assets/dossier/iclom_inclinometro_gt2.jpg';
+import islaCerradoImg from '@/assets/dossier/iclom_isla_cerrado.jpg';
+
+interface Props {
+  viewerName: string;
+  viewerEmail: string;
+}
+
+const SECTIONS = [
+  { id: 'arquitectura', index: '01', label: 'Arquitectura Económica' },
+  { id: 'pilares', index: '02', label: 'Pilares Contractuales' },
+  { id: 'oem', index: '03', label: 'Anexo OEM y Exposición' },
+  { id: 'calidad', index: '04', label: 'Calidad y Royalties' },
+  { id: 'transferencia', index: '05', label: 'Transferencia y Retracto' },
+  { id: 'escalabilidad', index: '06', label: 'Escalabilidad Multi-Fase' },
+  { id: 'blindaje', index: '07', label: 'Blindaje NNN e Instituciones' },
+  { id: 'galeria', index: '08', label: 'Galería Técnica y Visual' },
+];
+
+interface GalleryImage {
+  src: StaticImageData;
+  alt: string;
+  title: string;
+  caption: string;
+}
+
+const GALLERY_IMAGES: GalleryImage[] = [
+  {
+    src: puertaAbiertaImg,
+    alt: 'Módulo iCLOM abierto parcialmente sobre encimera negra',
+    title: '1. Apertura motorizada',
+    caption: 'Puerta iCLOM elevándose sobre encimera negra con caño y manillas integradas.',
+  },
+  {
+    src: islaCerradoImg,
+    alt: 'Isla de cocina negra con módulo iCLOM cerrado y enrasado',
+    title: '2. Enrasado total',
+    caption: 'Isla de cocina con iCLOM cerrado, máxima limpieza visual y ahorro de espacio.',
+  },
+  {
+    src: corteMotorImg,
+    alt: 'Corte técnico de la puerta iCLOM V2.0 con motor integrado',
+    title: '3. Motor en puerta (V2.0)',
+    caption: 'Sección interna del accionamiento motorizado y salidas Agua / UVC / Gel.',
+  },
+  {
+    src: inclinometroGt2Img,
+    alt: 'Lámina técnica de eje hueco con dentado GT2 y encoder magnético AS5600',
+    title: '4. Eje hueco y encoder',
+    caption: 'Transmisión síncrona GT2 e inclinómetro magnético absoluto AS5600.',
+  },
+];
+
+export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
+  const [activeSection, setActiveSection] = useState(SECTIONS[0].id);
+  const [lightboxImg, setLightboxImg] = useState<GalleryImage | null>(null);
+
+  const jumpTo = (id: string) => {
+    setActiveSection(id);
+    const el = document.getElementById(`dossier-${id}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Top Action Strip */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
+        <div>
+          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-1">
+            <Lock className="w-3.5 h-3.5" />
+            <span>Solo Propietario · Oculto para Partner, Legal e Ingeniería</span>
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+            Dossier Estratégico de Negociación — iCLOM China v2.1
+          </h1>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer self-start whitespace-nowrap shrink-0"
+        >
+          <Printer className="w-3.5 h-3.5" />
+          <span>Imprimir / Guardar PDF</span>
+        </button>
+      </div>
+
+      {/* Main Container: Index + Document */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {/* Sticky Index Sidebar (Desktop) */}
+        <aside className="hidden xl:block xl:col-span-3 sticky top-24 apple-card rounded-3xl p-5 space-y-5 print:hidden">
+          <div className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+            Índice del Dossier
+          </div>
+          <nav className="space-y-1">
+            {SECTIONS.map((sec) => {
+              const active = activeSection === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => jumpTo(sec.id)}
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-colors flex items-baseline gap-2.5 cursor-pointer ${
+                    active
+                      ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold'
+                      : 'text-neutral-700 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/8'
+                  }`}
+                >
+                  <span className="font-mono tabular-nums opacity-70 shrink-0">{sec.index}</span>
+                  <span className="truncate">{sec.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="pt-4 border-t border-black/8 dark:border-white/10 space-y-1 text-xs text-neutral-500 dark:text-neutral-400">
+            <div className="font-medium text-neutral-800 dark:text-neutral-200">Acceso Owner</div>
+            <div className="truncate">{viewerName}</div>
+            <div className="truncate font-mono text-[11px]">{viewerEmail}</div>
+          </div>
+        </aside>
+
+        {/* Document Body */}
+        <article className="xl:col-span-9 apple-card rounded-3xl p-6 sm:p-9 lg:p-11 space-y-11 print:border-0 print:shadow-none print:p-0">
+          {/* Mobile/Tablet Section Jump Strip */}
+          <div className="flex xl:hidden items-center gap-1.5 overflow-x-auto pb-2 -mx-1 px-1 print:hidden">
+            {SECTIONS.map((sec) => {
+              const active = activeSection === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => jumpTo(sec.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    active
+                      ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+                      : 'bg-neutral-100 dark:bg-white/8 text-neutral-700 dark:text-neutral-300'
+                  }`}
+                >
+                  {sec.index}. {sec.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Document Header */}
+          <header className="space-y-4 pb-8 border-b border-black/10 dark:border-white/12">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
+              <span>Dossier Estratégico de Negociación</span>
+              <span aria-hidden="true">·</span>
+              <span>Versión Definitiva v2.1 (NNNiCLOM)</span>
+              <span aria-hidden="true">·</span>
+              <span>Diciembre 2026</span>
+            </div>
+
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-950 dark:text-white leading-tight [text-wrap:balance]">
+              Marco de Licencia Exclusiva y OEM: iCLOM China
+            </h2>
+
+            <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-300 leading-relaxed max-w-2xl">
+              Modelo Limpio Sin Cogestión (Versión Cocina), Patente EE. UU., 4 Avances I+D, OEM
+              Global y Escalabilidad iCLOM Living.
+            </p>
+
+            <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-black/8 dark:border-white/10 text-xs">
+              <div>
+                <dt className="text-neutral-500 dark:text-neutral-400">Titular / Inventor</dt>
+                <dd className="font-semibold text-neutral-950 dark:text-white mt-0.5">
+                  Juan Antonio (España)
+                </dd>
+              </div>
+              <div>
+                <dt className="text-neutral-500 dark:text-neutral-400">Licenciatario / OEM</dt>
+                <dd className="font-semibold text-neutral-950 dark:text-white mt-0.5">
+                  Carl (República Popular China)
+                </dd>
+              </div>
+              <div>
+                <dt className="text-neutral-500 dark:text-neutral-400">Activos Protegidos</dt>
+                <dd className="font-semibold text-neutral-950 dark:text-white mt-0.5">
+                  PCT ES2012/070492 · Patente EE. UU.
+                </dd>
+              </div>
+              <div>
+                <dt className="text-neutral-500 dark:text-neutral-400">Versión / Fecha</dt>
+                <dd className="font-semibold text-neutral-950 dark:text-white mt-0.5">
+                  v2.1 Definitiva · Dic 2026
+                </dd>
+              </div>
+            </dl>
+          </header>
+
+          {/* 01. Arquitectura Económica */}
+          <section id="dossier-arquitectura" className="space-y-5 scroll-mt-24">
+            <div className="space-y-2">
+              <div className="text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                01 · Arquitectura Económica y Plazos del Acuerdo
+              </div>
+              <h3 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+                Modelo Limpio Sin Cogestión
+              </h3>
+              <p className="text-sm leading-7 text-neutral-700 dark:text-neutral-300">
+                El acuerdo definitivo elimina cualquier fórmula de cogestión o sociedad mixta en
+                territorio chino. El titular aporta el conocimiento, la propiedad industrial y la
+                dirección continua de diseño e innovación;{' '}
+                <strong>
+                  Carl asume el 100 % de la fabricación, gestión comercial, riesgo operativo y
+                  libertad de explotación en China (exclusivamente en la versión Cocina).
+                </strong>
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 pt-4 border-t border-black/8 dark:border-white/10">
+              <div>
+                <div className="text-xs text-neutral-500 dark:text-neutral-400">Canon de Entrada</div>
+                <div className="text-lg font-semibold font-mono tabular-nums text-neutral-950 dark:text-white mt-0.5">
+                  500.000 €
+                </div>
+                <div className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 leading-snug">
+                  Pago inicial neto por licencia exclusiva versión Cocina en China.
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-neutral-500 dark:text-neutral-400">Dirección Diseño I+D</div>
+                <div className="text-lg font-semibold font-mono tabular-nums text-neutral-950 dark:text-white mt-0.5">
+                  6.000 €/mes
+                </div>
+                <div className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 leading-snug">
+                  Neto (3 años prorrogables) +20 % acumulativo por hito.
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-neutral-500 dark:text-neutral-400">Royalty en China</div>
+                <div className="text-lg font-semibold font-mono tabular-nums text-neutral-950 dark:text-white mt-0.5">
+                  10 % / 15 % PVP
+                </div>
+                <div className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 leading-snug">
+                  10 % calidad lujo (304/316/Ti G5); 15 % PVP si rebaja calidades.
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-neutral-500 dark:text-neutral-400">Plazos y Resto Mundo</div>
+                <div className="text-lg font-semibold font-mono tabular-nums text-neutral-950 dark:text-white mt-0.5">
+                  5 + 3/5 años
+                </div>
+                <div className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 leading-snug">
+                  Renovación por éxito; 100 % Resto del Mundo del titular (OEM).
+                </div>
+              </div>
+            </div>
+
+            <FigureBlock
+              item={GALLERY_IMAGES[0]}
+              captionStrong="iCLOM Kitchen (versión Cocina):"
+              captionText="Apertura motorizada integrada sobre encimera, con barra LED superior, doble manilla y caño plegable oculto."
+              onExpand={setLightboxImg}
+            />
+          </section>
+
+          {/* 02. Pilares Contractuales */}
+          <section
+            id="dossier-pilares"
+            className="space-y-6 pt-8 border-t border-black/10 dark:border-white/12 scroll-mt-24"
+          >
+            <div className="space-y-1">
+              <div className="text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                02 · Fase 1 — Versión Cocina
+              </div>
+              <h3 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+                Pilares Contractuales
+              </h3>
+            </div>
+
+            <div className="divide-y divide-black/8 dark:divide-white/10 border-y border-black/8 dark:border-white/10">
+              <div className="py-5 space-y-2">
+                <h4 className="text-sm sm:text-base font-semibold text-neutral-950 dark:text-white">
+                  1. Delimitación Territorial, Campo de Aplicación (Field of Use) y Reserva Global
+                </h4>
+                <p className="text-sm leading-7 text-neutral-700 dark:text-neutral-300">
+                  La licencia exclusiva en la <strong>República Popular China</strong> queda
+                  estrictamente circunscrita a la <strong>versión Cocina (Fase 1)</strong>. Carl no
+                  está autorizado a exportar fuera de China sin Orden de Compra (PO) expresa del
+                  titular. Juan Antonio conserva el{' '}
+                  <strong>100 % de los derechos y beneficios</strong> en Europa, EE. UU. (respaldado
+                  por <strong>patente vigente en EE. UU.</strong>) y resto del mundo, incluida la
+                  gama <em>Titanium Series</em>.
+                </p>
+              </div>
+
+              <div className="py-5 space-y-2">
+                <h4 className="text-sm sm:text-base font-semibold text-neutral-950 dark:text-white">
+                  2. Canon de Entrada (500.000 €) y Registro Obligatorio en China a Nombre del Inventor
+                </h4>
+                <p className="text-sm leading-7 text-neutral-700 dark:text-neutral-300">
+                  Carl abonará un canon de entrada de <strong>500.000 € netos</strong> en favor del
+                  titular y asumirá la obligación contractual de tramitar y registrar en China{' '}
+                  <strong>directamente a nombre del inventor (Juan Antonio)</strong>: (a) las nuevas
+                  patentes/modelos de utilidad y diseños industriales de las mejoras, y (b) las
+                  marcas <strong>iCLOM</strong>, <strong>iCLOM Kitchen</strong>,{' '}
+                  <strong>iCLOM Bath</strong>, <strong>iCLOM Caravan</strong>,{' '}
+                  <strong>iCLOM Yacht</strong>, <strong>iCLOM Stone</strong>,{' '}
+                  <strong>iCLOM Periferics</strong> e <strong>iCLOM Living</strong> ante la CNIPA en
+                  las clases estratégicas (<strong>Clases 11, 20, 19, 37 y 42</strong>), prohibiendo
+                  cualquier registro paralelo por parte de Carl o sus filiales.
+                </p>
+              </div>
+
+              <div className="py-5 space-y-2">
+                <h4 className="text-sm sm:text-base font-semibold text-neutral-950 dark:text-white">
+                  3. Plazos de Licencia y Condiciones de Prórroga (5 + 3 / 5 años)
+                </h4>
+                <p className="text-sm leading-7 text-neutral-700 dark:text-neutral-300">
+                  Duración inicial de <strong>5 años</strong> en China, prorrogable por periodos
+                  sucesivos de <strong>3 años (o 5 años)</strong> únicamente si se cumplen cuatro
+                  condiciones objetivas: (1) mínimos anuales de ventas/royalties desde el{' '}
+                  <strong>Año 2</strong>, (2) cero impagos de royalties u honorarios I+D, (3)
+                  respeto estricto de calidad, no exportación y PI, y (4) vinculación de la licencia
+                  a la cartera viva de patentes, modelos de utilidad, marca CNIPA y{' '}
+                  <em>know-how</em> continuo.
+                </p>
+              </div>
+
+              <div className="py-5 space-y-4">
+                <h4 className="text-sm sm:text-base font-semibold text-neutral-950 dark:text-white">
+                  4. Dirección de Diseño e I+D (+20 % Acumulativo) y Hoja de Ruta de 4 Avances
+                </h4>
+                <p className="text-sm leading-7 text-neutral-700 dark:text-neutral-300">
+                  El titular ejercerá como <strong>Director de Diseño y Mejora de Producto</strong>{' '}
+                  mediante contrato mercantil internacional (facturación mensual como autónomo desde
+                  España, exenta de IVA B2B fuera de la UE), con duración inicial de{' '}
+                  <strong>3 años prorrogables</strong> y salario base de{' '}
+                  <strong>6.000 € netos/mes</strong>. Se liberarán de forma escalonada{' '}
+                  <strong>4 avances técnicos pendientes</strong> que extienden la protección
+                  efectiva de la familia de patentes:
+                </p>
+
+                <ul className="space-y-2 text-sm text-neutral-700 dark:text-neutral-300 list-disc pl-5">
+                  <li>
+                    <strong>Regla de prioridad:</strong> Ningún plano o prototipo de los 4 avances
+                    se entrega a fábrica antes de presentar la solicitud de patente/MU a nombre de
+                    Juan Antonio.
+                  </li>
+                  <li>
+                    <strong>Cero cotitularidad:</strong> La participación de la fábrica en
+                    prototipos o pruebas no genera copropiedad sobre las patentes resultantes.
+                  </li>
+                  <li>
+                    <strong>Entrada de nuevo socio (+20 % acumulativo):</strong> La entrada de
+                    cualquier nuevo socio además de Carl incrementa el salario neto mensual en un{' '}
+                    <strong>+20 %</strong>, acumulándose de forma compuesta sobre los incrementos ya
+                    alcanzados por hitos.
+                  </li>
+                  <li>
+                    <strong>Activadores de nuevo hito (+20 % acumulativo cada uno):</strong> (1)
+                    Registro de nueva <strong>patente o modelo de utilidad</strong>; (2) lanzamiento
+                    de nuevas versiones/líneas en trámite o desarrollo (<strong>iCLOM Bath</strong>,{' '}
+                    <strong>iCLOM Caravan</strong>, <strong>iCLOM Yacht</strong>,{' '}
+                    <strong>iCLOM Stone</strong>, <strong>iCLOM Periferics</strong> —equipo de
+                    ósmosis externo e impulsión de gel lavavajillas bajo demanda—); y (3){' '}
+                    <strong>cualquier mejora técnica considerable</strong>, como la{' '}
+                    <strong>integración de motor en el interior de la puerta</strong>,
+                    implementaciones sustanciales físicas o funcionales de las nuevas patentes, o
+                    desarrollos con <strong>conectividad (Bluetooth, Wi-Fi) y nueva aplicación (App)</strong>.
+                  </li>
+                </ul>
+
+                <div className="overflow-x-auto pt-2">
+                  <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr className="border-b border-black/15 dark:border-white/15 text-neutral-500 dark:text-neutral-400">
+                        <th className="py-2.5 pr-4 font-semibold">Hito / Activador Acumulativo (+20 %)</th>
+                        <th className="py-2.5 px-3 font-semibold">Cálculo</th>
+                        <th className="py-2.5 px-3 font-semibold text-right">Mensual Neto</th>
+                        <th className="py-2.5 pl-3 font-semibold text-right">Anual Neto</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-black/8 dark:divide-white/10">
+                      <tr>
+                        <td className="py-2.5 pr-4">Salario base inicial</td>
+                        <td className="py-2.5 px-3 font-mono tabular-nums text-neutral-500">—</td>
+                        <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">6.000,00 €</td>
+                        <td className="py-2.5 pl-3 font-mono tabular-nums text-right whitespace-nowrap">72.000,00 €</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2.5 pr-4">+1 hito (patente/MU, nueva versión, mejora técnica o nuevo socio)</td>
+                        <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">6.000 € × 1,20</td>
+                        <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">7.200,00 €</td>
+                        <td className="py-2.5 pl-3 font-mono tabular-nums text-right whitespace-nowrap">86.400,00 €</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2.5 pr-4">+2 hitos acumulados</td>
+                        <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">7.200 € × 1,20</td>
+                        <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">8.640,00 €</td>
+                        <td className="py-2.5 pl-3 font-mono tabular-nums text-right whitespace-nowrap">103.680,00 €</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2.5 pr-4">+3 hitos acumulados</td>
+                        <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">8.640 € × 1,20</td>
+                        <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">10.368,00 €</td>
+                        <td className="py-2.5 pl-3 font-mono tabular-nums text-right whitespace-nowrap">124.416,00 €</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2.5 pr-4">+4 hitos acumulados</td>
+                        <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">10.368 € × 1,20</td>
+                        <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">12.441,60 €</td>
+                        <td className="py-2.5 pl-3 font-mono tabular-nums text-right whitespace-nowrap">149.299,20 €</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2.5 pr-4">+<em>k</em> hitos adicionales o entrada de nuevo socio</td>
+                        <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">Vigente × 1,20ⁿ</td>
+                        <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">Compuesto +20 %</td>
+                        <td className="py-2.5 pl-3 font-mono tabular-nums text-right whitespace-nowrap">Proporcional (×12)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <FigureBlock
+              item={GALLERY_IMAGES[2]}
+              captionStrong="Integración I+D (V2.0):"
+              captionText="Corte técnico de la puerta mostrando el motor integrado en el interior, cableado interno y toberas de agua, luz UVC desinfectante y gel."
+              onExpand={setLightboxImg}
+            />
+          </section>
+
+          {/* 03. Anexo OEM */}
+          <section
+            id="dossier-oem"
+            className="space-y-4 pt-8 border-t border-black/10 dark:border-white/12 scroll-mt-24"
+          >
+            <div className="space-y-1">
+              <div className="text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                03 · Suministro Global y Showrooms
+              </div>
+              <h3 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+                Anexo OEM — Fabricación Preferente para Resto del Mundo y Unidades de Exposición
+              </h3>
+            </div>
+            <p className="text-sm leading-7 text-neutral-700 dark:text-neutral-300">
+              Para que Carl amortice moldes y líneas CNC con volumen global desde el inicio, su
+              fábrica actuará como <strong>fabricante OEM preferente</strong> para abastecer las
+              ventas del titular fuera de China (incluyendo EE. UU. y Europa), mediante un{' '}
+              <strong>Anexo OEM independiente</strong> de{' '}
+              <strong>3 años prorrogables (2–3 años)</strong> sujeto a:
+            </p>
+            <ul className="space-y-2 text-sm text-neutral-700 dark:text-neutral-300 list-disc pl-5">
+              <li>
+                <strong>Exclusividad comercial del titular:</strong> Carl solo fabrica bajo{' '}
+                <strong>Orden de Compra (PO)</strong> expresa de Juan Antonio y envía únicamente a
+                los destinos designados. Prohibición absoluta de venta directa o mercado gris.
+              </li>
+              <li>
+                <strong>Calidad y certificaciones a nombre de iCLOM:</strong> Cumplimiento estricto
+                de estándares técnicos del inventor e inspección pre-embarque. Todas las
+                certificaciones internacionales (<strong>CE, cUPC, NSF/ANSI</strong>) se emiten a
+                nombre de <strong>Juan Antonio / iCLOM</strong>.
+              </li>
+              <li>
+                <strong>Precio pactado y cláusula de escape (<em>dual-sourcing</em>):</strong>{' '}
+                Suministro a coste real verificado o <em>cost-plus</em> acotado. Si la fábrica
+                incumple calidad, plazos o precio competitivo (o en la línea{' '}
+                <em>Titanium Series</em>), el titular queda libre para fabricar en Europa o con un
+                segundo proveedor sin penalización.
+              </li>
+              <li>
+                <strong>Unidades de Exposición en España (obligatorio):</strong> Carl fabricará y
+                entregará sin coste adicional para exposición en España{' '}
+                <strong>1 unidad completa en Titanio Grado 5 (<em>Titanium Series</em>)</strong> y{' '}
+                <strong>1 unidad completa en Acero Inoxidable 316 (<em>V2.0</em>)</strong>.
+              </li>
+            </ul>
+          </section>
+
+          {/* 04. Calidad y Royalties */}
+          <section
+            id="dossier-calidad"
+            className="space-y-5 pt-8 border-t border-black/10 dark:border-white/12 scroll-mt-24"
+          >
+            <div className="space-y-1">
+              <div className="text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                04 · Materiales, Tolerancias y Penalización
+              </div>
+              <h3 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+                Estándar Técnico de Calidad, Royalties y Penalización por Gama Baja
+              </h3>
+            </div>
+
+            <p className="text-sm leading-7 text-neutral-700 dark:text-neutral-300">
+              Para proteger la longevidad y reputación de lujo de <strong>iCLOM</strong>, cada pieza
+              lleva anotado en su hoja de planos técnicos el <strong>material de fabricación</strong>,
+              las <strong>tolerancias de precisión</strong> para su proceso y la{' '}
+              <strong>posibilidad de usar recubrimiento PVD</strong>. Se considera{' '}
+              <strong>rebaja de calidad</strong> cualquier uso de metales o materiales inferiores a
+              los siguientes estándares obligatorios:
+            </p>
+
+            <ul className="space-y-2 text-sm text-neutral-700 dark:text-neutral-300 list-disc pl-5">
+              <li>
+                <strong>Piezas visibles (aunque sean mínimamente visibles al manejar el producto):</strong>{' '}
+                deben fabricarse exclusivamente en <strong>acero inoxidable 304</strong> (uso
+                doméstico), <strong>acero inoxidable 316</strong> (uso náutico, hoteles y estancias
+                profesionales) o <strong>titanio Grado 5</strong> (pedidos de <em>iCLOM Titanium</em>).
+              </li>
+              <li>
+                <strong>Excepciones permitidas y prohibiciones expresas:</strong> únicamente se
+                exceptúan juntas, aireadores de salida de agua y panel decorativo,{' '}
+                <strong>prohibiéndose expresamente</strong> la fibra de carbono de imitación y
+                cualquier cristal que no sea <strong>cristal de cuarzo</strong> para la salida de la
+                luz <strong>UVC desinfectante</strong>.
+              </li>
+              <li>
+                <strong>Fregadero:</strong> se permite en{' '}
+                <strong>acero inoxidable 304 con recubrimiento PVD</strong>, y en{' '}
+                <strong>acero inoxidable 304 o 316 exclusivamente</strong> para los conjuntos que
+                precisan acero inoxidable 316 (con recubrimiento PVD o sin él).
+              </li>
+              <li>
+                <strong>Piezas no visibles:</strong> deben ser siempre de{' '}
+                <strong>material no corrosivo</strong>, preferentemente{' '}
+                <strong>acero inoxidable 304</strong>.
+              </li>
+            </ul>
+
+            <FigureBlock
+              item={GALLERY_IMAGES[3]}
+              captionStrong="Precisión mecánica y control:"
+              captionText="Eje hueco con dentado GT2 mecanizado, correa síncrona GT2 (100 mm entre centros) e inclinómetro magnético absoluto AS5600."
+              onExpand={setLightboxImg}
+            />
+
+            <p className="text-sm leading-7 text-neutral-700 dark:text-neutral-300">
+              Si Carl incumple estos estándares para fabricar una versión más económica, se activa
+              automáticamente el recargo sobre el <strong>PVP en China</strong>, permaneciendo
+              inalterable el canon de entrada de 500.000 €:
+            </p>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr className="border-b border-black/15 dark:border-white/15 text-neutral-500 dark:text-neutral-400">
+                    <th className="py-2.5 pr-4 font-semibold">Escenario Operativo / Societario</th>
+                    <th className="py-2.5 px-3 font-semibold">Canon / Pago Único</th>
+                    <th className="py-2.5 px-3 font-semibold">Royalty Estándar Lujo</th>
+                    <th className="py-2.5 pl-3 font-semibold">Royalty Gama Barata (PVP)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/8 dark:divide-white/10">
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold">Base: Explotación por Carl</td>
+                    <td className="py-3 px-3 font-mono tabular-nums whitespace-nowrap">500.000 € (Entrada)</td>
+                    <td className="py-3 px-3 font-mono tabular-nums font-semibold whitespace-nowrap">10 % beneficio / ventas</td>
+                    <td className="py-3 pl-3 font-mono tabular-nums font-semibold whitespace-nowrap">15 % sobre PVP en China</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold">Entrada de Nuevo Socio (Parcial)</td>
+                    <td className="py-3 px-3 whitespace-nowrap">Canon exponencial (×3/año)</td>
+                    <td className="py-3 px-3 font-mono tabular-nums font-semibold whitespace-nowrap">15 % (+50 % incremento)</td>
+                    <td className="py-3 pl-3 font-mono tabular-nums font-semibold whitespace-nowrap">22,5 % sobre PVP (+50 %)</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold">Venta Total de la Explotación</td>
+                    <td className="py-3 px-3 whitespace-nowrap">Canon exponencial (×3/año)</td>
+                    <td className="py-3 px-3 font-mono tabular-nums font-semibold whitespace-nowrap">20 % (+100 % / el doble)</td>
+                    <td className="py-3 pl-3 font-mono tabular-nums font-semibold whitespace-nowrap">30 % sobre PVP (+100 %)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* 05. Transferencia y Retracto */}
+          <section
+            id="dossier-transferencia"
+            className="space-y-5 pt-8 border-t border-black/10 dark:border-white/12 scroll-mt-24"
+          >
+            <div className="space-y-1">
+              <div className="text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                05 · Protección Societaria
+              </div>
+              <h3 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+                Blindaje de Transferencia, Nuevos Socios y Retracto
+              </h3>
+            </div>
+
+            <p className="text-sm leading-7 text-neutral-700 dark:text-neutral-300">
+              <strong>A. Canon Exponencial de Transferencia para Nuevos Socios:</strong> Si un socio
+              financiero (interno o externo) desea asumir toda o parte de la explotación en China,
+              abonará directamente al titular un canon exponencial que parte de{' '}
+              <strong>300.000 € en el Año 1</strong> y multiplica por 3 cada año (suma del doble del
+              año anterior):
+            </p>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr className="border-b border-black/15 dark:border-white/15 text-neutral-500 dark:text-neutral-400">
+                    <th className="py-2.5 pr-4 font-semibold">Año de Vigencia</th>
+                    <th className="py-2.5 px-3 font-semibold">Fórmula (Suma del Doble del Año Anterior)</th>
+                    <th className="py-2.5 pl-3 font-semibold text-right">Canon de Transferencia Exacto</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/8 dark:divide-white/10">
+                  <tr>
+                    <td className="py-2.5 pr-4">Año 1</td>
+                    <td className="py-2.5 px-3 text-neutral-500">Base inicial</td>
+                    <td className="py-2.5 pl-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">300.000 €</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pr-4">Año 2</td>
+                    <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">300.000 € + 600.000 €</td>
+                    <td className="py-2.5 pl-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">900.000 €</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pr-4">Año 3</td>
+                    <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">900.000 € + 1.800.000 €</td>
+                    <td className="py-2.5 pl-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">2.700.000 €</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pr-4">Año 4</td>
+                    <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">2.700.000 € + 5.400.000 €</td>
+                    <td className="py-2.5 pl-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">8.100.000 €</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pr-4">Año 5</td>
+                    <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">8.100.000 € + 16.200.000 €</td>
+                    <td className="py-2.5 pl-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">24.300.000 €</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-white/[0.04] border border-black/8 dark:border-white/10 space-y-1.5">
+              <div className="text-sm font-semibold text-neutral-950 dark:text-white">
+                B. Retracto Primer Año y Subrogación
+              </div>
+              <p className="text-xs sm:text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
+                En caso de desistimiento unilateral de Carl durante el primer año, el titular
+                retendrá en todo caso el <strong>10 % (50.000 €)</strong>. La devolución del{' '}
+                <strong>90 % restante (450.000 €)</strong> queda estrictamente condicionada a la
+                subrogación integral de una empresa sustituta aprobada por el titular que acepte
+                todas las cláusulas vigentes y abone los 500.000 € iniciales.
+              </p>
+            </div>
+          </section>
+
+          {/* 06. Escalabilidad Multi-Fase */}
+          <section
+            id="dossier-escalabilidad"
+            className="space-y-5 pt-8 border-t border-black/10 dark:border-white/12 scroll-mt-24"
+          >
+            <div className="space-y-1">
+              <div className="text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                06 · Visión de Escalabilidad
+              </div>
+              <h3 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+                Escalabilidad Multi-Fase (&ldquo;De la Cocina al Portal&rdquo;)
+              </h3>
+            </div>
+
+            <p className="text-sm leading-7 text-neutral-700 dark:text-neutral-300">
+              La ideología <strong>iCLOM</strong> se basa en la integración, el minimalismo y el{' '}
+              <strong>ahorro real de espacio habitable</strong>:{' '}
+              <em>
+                &ldquo;entrar por la cocina y salir por la puerta de la urbanización o el portal del
+                bloque&rdquo;
+              </em>
+              . El contrato inicial abre únicamente la puerta de la Fase 1:
+            </p>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr className="border-b border-black/15 dark:border-white/15 text-neutral-500 dark:text-neutral-400">
+                    <th className="py-2.5 pr-4 font-semibold">Fase</th>
+                    <th className="py-2.5 px-3 font-semibold">Alcance y Versiones</th>
+                    <th className="py-2.5 pl-3 font-semibold">Régimen Contractual frente a Carl</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/8 dark:divide-white/10">
+                  <tr>
+                    <td className="py-3.5 pr-4 align-top whitespace-nowrap">
+                      <div className="font-semibold text-neutral-950 dark:text-white">Fase 1</div>
+                      <div className="text-xs text-blue-600 dark:text-blue-400">Contrato Actual</div>
+                    </td>
+                    <td className="py-3.5 px-3 align-top">
+                      <strong>iCLOM Kitchen (versión Cocina)</strong> (+ 4 avances técnicos
+                      pendientes) + Anexo OEM Resto del Mundo.
+                    </td>
+                    <td className="py-3.5 pl-3 align-top">
+                      Incluido en el marco v2.1 (
+                      <span className="font-mono tabular-nums">500.000 €</span>,{' '}
+                      <span className="font-mono tabular-nums">5 + 3/5 años</span>,{' '}
+                      <span className="font-mono tabular-nums">6.000 €/mes +20 %</span>,{' '}
+                      <span className="font-mono tabular-nums">10 % / 15 % PVP</span>).
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3.5 pr-4 align-top whitespace-nowrap">
+                      <div className="font-semibold text-neutral-950 dark:text-white">Fase 2</div>
+                      <div className="text-xs text-neutral-500">Excluida de Fase 1</div>
+                    </td>
+                    <td className="py-3.5 px-3 align-top">
+                      <strong>iCLOM Bath</strong> (versión Baños en desarrollo por el inventor),{' '}
+                      <strong>iCLOM Caravan</strong> (RV) e <strong>iCLOM Yacht</strong>. Cada una
+                      con funcionalidades y patentes independientes.
+                    </td>
+                    <td className="py-3.5 pl-3 align-top">
+                      <strong>Excluidas del contrato inicial.</strong> Opción de primera preferencia
+                      en China para Carl condicionada a éxito impecable en Fase 1.{' '}
+                      <strong>
+                        <em>iCLOM Bath</em> exige las mismas condiciones de entrada de
+                        licenciamiento de fabricación y explotación en China que{' '}
+                        <em>iCLOM Kitchen</em>
+                      </strong>{' '}
+                      (<span className="font-mono tabular-nums">500.000 €</span> independientes,
+                      mismos estándares, royalties y blindajes).
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3.5 pr-4 align-top whitespace-nowrap">
+                      <div className="font-semibold text-neutral-950 dark:text-white">Fase 3A</div>
+                      <div className="text-xs text-neutral-500">Preferencia + Suministro</div>
+                    </td>
+                    <td className="py-3.5 px-3 align-top">
+                      <strong>Isla iCLOM</strong> (mobiliario de cocina) y{' '}
+                      <strong>Cocina Completa iCLOM</strong>.
+                    </td>
+                    <td className="py-3.5 pl-3 align-top">
+                      <strong>Excluidas de Fase 1, respetando la exclusividad de Cocina en China:</strong>{' '}
+                      (1) <strong>Derecho de primera preferencia (90 días)</strong> para que Carl
+                      licencie su explotación en China bajo un{' '}
+                      <strong>anexo económico independiente</strong>; (2) si declina o no asume la
+                      fabricación de mobiliario, el titular podrá aliar la marca con un fabricante
+                      de cocinas en China con{' '}
+                      <strong>
+                        obligación contractual de comprar el 100 % de los módulos{' '}
+                        <em>iCLOM Kitchen</em> integrados a Carl
+                      </strong>
+                      .
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3.5 pr-4 align-top whitespace-nowrap">
+                      <div className="font-semibold text-neutral-950 dark:text-white">Fase 3B</div>
+                      <div className="text-xs text-neutral-500">Reservada con Preferencia</div>
+                    </td>
+                    <td className="py-3.5 px-3 align-top">
+                      <strong>iCLOM Living</strong> (vivienda integral y promociones residenciales
+                      hasta portal/urbanización).
+                    </td>
+                    <td className="py-3.5 pl-3 align-top">
+                      <strong>Reservada al titular (sin exclusividad automática para Carl)</strong>{' '}
+                      dada su escala inmobiliaria. Se concede a Carl: (1){' '}
+                      <strong>derecho de preferencia temporal (90–120 días)</strong> para valorar su
+                      entrada como socio/co-inversor en China si acredita estructura, y (2){' '}
+                      <strong>
+                        garantía de proveedor exclusivo de hardware <em>iCLOM Kitchen</em>
+                      </strong>{' '}
+                      para toda promoción <em>iCLOM Living</em> ejecutada en China, potenciando su
+                      volumen y prestigio de marca.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+              <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-white/[0.04] border border-black/8 dark:border-white/10 space-y-2">
+                <h4 className="text-sm font-semibold text-neutral-950 dark:text-white">
+                  iCLOM Periferics — Módulos Auxiliares Externos Bajo Encimera (V2.0 y Titanium Series)
+                </h4>
+                <ul className="space-y-1.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 list-disc pl-5">
+                  <li>
+                    <strong>Equipo de ósmosis externo:</strong> integración modular bajo encimera
+                    compatible con <strong>V2.0</strong> y <strong>Titanium Series</strong>.
+                  </li>
+                  <li>
+                    <strong>Alojamiento e impulsión de gel lavavajillas:</strong> depósito externo
+                    con <strong>bomba de circulación bajo demanda</strong> para dosificación
+                    integrada sin sacrificar espacio en encimera.
+                  </li>
+                  <li>
+                    <strong>Delimitación frente al núcleo iCLOM:</strong> la{' '}
+                    <strong>luz desinfectante UVC</strong> (con cristal de cuarzo obligatorio) queda
+                    excluida de <em>iCLOM Periferics</em> al ir integrada físicamente de serie dentro
+                    del cuerpo de <strong>iCLOM</strong>.
+                  </li>
+                </ul>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-white/[0.04] border border-black/8 dark:border-white/10 space-y-2">
+                <h4 className="text-sm font-semibold text-neutral-950 dark:text-white">
+                  iCLOM Stone — Unidad de Negocio Anexa Vinculada a Fase 1 (Piezas de Piedra CNC)
+                </h4>
+                <ul className="space-y-1.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 list-disc pl-5">
+                  <li>
+                    <strong>Clasificación y Protección PI (Clase 19 CNIPA):</strong> negocio anexo
+                    vinculado a la instalación de <em>iCLOM</em> (requiere sus piezas exclusivas de
+                    ensamblaje en piedra), regulado mediante{' '}
+                    <strong>anexo/contrato comercial independiente</strong>. Las piezas exclusivas se
+                    registran como <strong>Diseño Industrial / Modelo de Utilidad</strong> 100 % a
+                    nombre del inventor y los planos CNC (<span className="font-mono">DXF/STEP</span>)
+                    se licencian sin cesión de propiedad.
+                  </li>
+                  <li>
+                    <strong>Canon Híbrido Único (sin distinción de tipo de piedra):</strong> tarifa{' '}
+                    <strong>única para piedra natural y piedra artificial/técnica</strong> (mismo
+                    mecanizado CNC y alta resistencia):{' '}
+                    <span className="font-mono tabular-nums font-semibold">10 % PVP</span> o{' '}
+                    <strong>suelo mínimo de 200 €/unidad</strong> (lo que resulte mayor) con
+                    marmolista homologado, y{' '}
+                    <strong>
+                      subida al <span className="font-mono tabular-nums">15 %</span> fijo sobre PVP
+                      (o mínimo de 200 €/unidad) si Carl monta su propia fábrica de piedras
+                    </strong>
+                    .
+                  </li>
+                  <li>
+                    <strong>3 Escenarios Operativos:</strong> (1) <em>Marmolista homologado</em> (10
+                    % PVP o mín. 200 €): Carl deriva al cliente a un marmolista CNC con contrato de
+                    cooperación; (2) <em>Venta &ldquo;Llave en Mano&rdquo;</em> (10 % PVP o mín.
+                    200 €): Carl encarga la piedra al marmolista como proveedor B2B y vende el pack
+                    completo; (3) <em>Fábrica CNC propia de Carl</em> (<strong>subida al 15 %
+                    fijo sobre PVP</strong> o mín. 200 €): Carl captura el margen industrial y el
+                    canon asciende al 15 % único para cualquier clase de piedra.
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <FigureBlock
+              item={GALLERY_IMAGES[1]}
+              captionStrong="Integración arquitectónica e iCLOM Living:"
+              captionText="Módulo iCLOM cerrado y enrasado en isla de cocina negra, dejando la superficie completamente libre y minimalista."
+              onExpand={setLightboxImg}
+            />
+          </section>
+
+          {/* 07. Blindaje NNN y Red Institucional */}
+          <section
+            id="dossier-blindaje"
+            className="space-y-5 pt-8 border-t border-black/10 dark:border-white/12 scroll-mt-24"
+          >
+            <div className="space-y-1">
+              <div className="text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                07 · Cumplimiento, PI y Organismos
+              </div>
+              <h3 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+                Blindaje NNN, Activos Técnicos y Red Institucional
+              </h3>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-red-500/[0.07] dark:bg-red-500/10 border border-red-500/20 space-y-1.5">
+              <div className="text-xs font-semibold text-red-700 dark:text-red-300">
+                Blindaje Técnico y NNN Heredado de v1.0 (Obligatorio en Contrato Final)
+              </div>
+              <p className="text-xs sm:text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">
+                1) <strong>Acuerdo Marco NNN</strong> bilingüe (español/chino) ejecutable ante
+                tribunales de la RPC. 2) <strong>Exclusión expresa de propiedad</strong> sobre
+                planos futuros de I+D, tolerancias críticas (
+                <strong>retranqueo trasero 2–3 mm</strong>, <strong>redondeo R31/R32</strong>,{' '}
+                <strong>doble eje hueco</strong>) y <strong>código de control electrónico</strong>,
+                que permanecen como propiedad exclusiva del inventor.
+              </p>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr className="border-b border-black/15 dark:border-white/15 text-neutral-500 dark:text-neutral-400">
+                    <th className="py-2.5 pr-4 font-semibold">Organismo / Nivel</th>
+                    <th className="py-2.5 px-3 font-semibold">Servicio Específico para Inventores</th>
+                    <th className="py-2.5 pl-3 font-semibold">Contacto Oficial Directo</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/8 dark:divide-white/10">
+                  <tr>
+                    <td className="py-3 pr-4 align-top">
+                      <div className="font-semibold">Andalucía TRADE</div>
+                      <div className="text-xs text-neutral-500">Junta de Andalucía</div>
+                    </td>
+                    <td className="py-3 px-3 align-top">
+                      Servicios Avanzados en Innovación: diagnóstico, registro de patentes,
+                      transferencia tecnológica (<em>EEN</em>) y Oficina de Promoción de Negocios en
+                      China.
+                    </td>
+                    <td className="py-3 pl-3 align-top text-xs font-mono">
+                      andaluciatrade.es
+                      <br />
+                      Oficina en China (Pekín/Shanghái)
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 align-top">
+                      <div className="font-semibold">ICEX + OEPM</div>
+                      <div className="text-xs text-neutral-500">Gobierno de España</div>
+                    </td>
+                    <td className="py-3 px-3 align-top">
+                      Convenio ICEX–OEPM: asesoramiento en patentes/modelos en el exterior y acceso
+                      a subvenciones internacionales.
+                    </td>
+                    <td className="py-3 pl-3 align-top text-xs font-mono">
+                      icex.es · (+34) 913 497 100
+                      <br />
+                      Pekín: +86 10 6462 8963
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 align-top">
+                      <div className="font-semibold">China IP SME Helpdesk</div>
+                      <div className="text-xs text-neutral-500">Comisión Europea</div>
+                    </td>
+                    <td className="py-3 px-3 align-top">
+                      Asesoría confidencial y <strong>100 % gratuita</strong> en PI y contratos en
+                      China. Respuesta en 3 días laborables y reuniones 1 a 1.
+                    </td>
+                    <td className="py-3 pl-3 align-top text-xs font-mono">
+                      question@china-iprhelpdesk.eu
+                      <br />
+                      Pekín: +86 (10) 6462 0892
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 align-top">
+                      <div className="font-semibold">Red en China</div>
+                      <div className="text-xs text-neutral-500">Cámara / Consulado</div>
+                    </td>
+                    <td className="py-3 px-3 align-top">
+                      Apoyo presencial y despachos bilingües acreditados en derecho mercantil chino
+                      para contratos NNN y licencias.
+                    </td>
+                    <td className="py-3 pl-3 align-top text-xs font-mono">
+                      Cámara: +86 21 6321 3543
+                      <br />
+                      Embajada: +86 10 6532 3629
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-blue-500/[0.07] dark:bg-blue-500/10 border border-blue-500/20 space-y-1.5">
+              <div className="text-xs font-semibold text-blue-700 dark:text-blue-300">
+                Ruta Operativa Recomendada en 3 Pasos
+              </div>
+              <p className="text-xs sm:text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">
+                1) Enviar este esquema v2.1 a <strong>question@china-iprhelpdesk.eu</strong> para
+                validar patente/marca multi-clase en China, canon exponencial{' '}
+                <span className="font-mono">×3/año</span>, <em>Field of Use</em> solo versión Cocina
+                y Anexo OEM. 2) Solicitar en <strong>Andalucía TRADE</strong> e{' '}
+                <strong>ICEX–OEPM</strong> verificación registral de la empresa de Carl. 3) Encargar
+                la redacción bilingüe final (español/chino) con despacho acreditado antes de firmar.
+              </p>
+            </div>
+          </section>
+
+          {/* 08. Galería Técnica y Visual */}
+          <section
+            id="dossier-galeria"
+            className="space-y-5 pt-8 border-t border-black/10 dark:border-white/12 scroll-mt-24"
+          >
+            <div className="space-y-1">
+              <div className="text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                08 · Referencia Visual y Constructiva
+              </div>
+              <h3 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+                Galería Técnica y Visual iCLOM
+              </h3>
+              <p className="text-sm text-neutral-600 dark:text-neutral-300">
+                Selección visual de referencia del módulo iCLOM, su integración arquitectónica y sus
+                detalles constructivos protegidos. Pulsa sobre cualquier imagen para ampliarla.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {GALLERY_IMAGES.map((img) => (
+                <figure key={img.title} className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setLightboxImg(img)}
+                    className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-black/10 dark:border-white/12 block group cursor-pointer"
+                  >
+                    <Image
+                      src={img.src}
+                      alt={img.alt}
+                      fill
+                      unoptimized
+                      className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      sizes="(max-width: 768px) 100vw, 480px"
+                    />
+                  </button>
+                  <figcaption className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
+                    <strong className="text-neutral-900 dark:text-white">{img.title}:</strong>{' '}
+                    {img.caption}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+
+          <footer className="pt-8 border-t border-black/10 dark:border-white/12 text-xs text-neutral-500 dark:text-neutral-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span>NNNiCLOM · Módulo Negociación y Contrato (Solo Propietario · v2.1)</span>
+            <span>
+              {viewerName} ({viewerEmail})
+            </span>
+          </footer>
+        </article>
+      </div>
+
+      {/* Fullscreen Image Lightbox */}
+      {lightboxImg && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4 sm:p-8 print:hidden"
+          onClick={() => setLightboxImg(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxImg(null)}
+            className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium cursor-pointer"
+          >
+            <Minimize2 className="w-3.5 h-3.5" />
+            <span>Cerrar vista</span>
+          </button>
+          <div
+            className="relative w-full h-full max-w-6xl max-h-[82vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Image
+              src={lightboxImg.src}
+              alt={lightboxImg.alt}
+              fill
+              unoptimized
+              className="object-contain"
+              sizes="100vw"
+            />
+          </div>
+          <p className="mt-3 text-xs text-neutral-300 text-center max-w-3xl">
+            <strong className="text-white">{lightboxImg.title}:</strong> {lightboxImg.caption}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FigureBlock({
+  item,
+  captionStrong,
+  captionText,
+  onExpand,
+}: {
+  item: GalleryImage;
+  captionStrong: string;
+  captionText: string;
+  onExpand: (img: GalleryImage) => void;
+}) {
+  return (
+    <figure className="space-y-2 pt-2">
+      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-black/10 dark:border-white/12">
+        <Image
+          src={item.src}
+          alt={item.alt}
+          fill
+          unoptimized
+          className="object-cover"
+          sizes="(max-width: 1024px) 100vw, 800px"
+        />
+        <button
+          type="button"
+          onClick={() => onExpand(item)}
+          className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/70 hover:bg-black/85 text-white text-xs font-medium backdrop-blur-md border border-white/15 transition-colors cursor-pointer print:hidden"
+        >
+          <Maximize2 className="w-3.5 h-3.5" />
+          <span>Ampliar</span>
+        </button>
+      </div>
+      <figcaption className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
+        <strong className="text-neutral-800 dark:text-neutral-200">{captionStrong}</strong>{' '}
+        {captionText}
+      </figcaption>
+    </figure>
+  );
+}

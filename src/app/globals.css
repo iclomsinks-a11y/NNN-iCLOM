@@ -69,7 +69,7 @@ textarea::placeholder {
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 
@@ -80,7 +80,7 @@ textarea::placeholder {
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: none;
   }
 }
 

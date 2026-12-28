@@ -93,6 +93,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: '/chat', label: t.nav.chat, icon: MessageSquare, visible: true },
     { href: '/negotiation-board', label: 'Tablero de Términos', icon: ClipboardCheck, visible: true },
     { href: '/vault/negotiation', label: t.nav.negotiation, icon: FileText, visible: true },
+    {
+      href: '/vault/negotiation/dossier',
+      label: 'Dossier Estratégico',
+      icon: FolderLock,
+      visible: profile.role === 'owner',
+    },
     { href: '/vault/legal', label: t.nav.legal, icon: Scale, visible: true },
     { href: '/vault/engineering', label: t.nav.engineering, icon: Wrench, visible: true },
     { href: '/vault/rd', label: t.nav.rd, icon: Sparkles, visible: hasRdAccess },
@@ -120,7 +126,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = pathname === item.href || (item.href !== '/' && pathname?.startsWith(item.href));
+            const active =
+              item.href === '/' || item.href === '/vault/negotiation'
+                ? pathname === item.href
+                : pathname === item.href || Boolean(pathname?.startsWith(`${item.href}/`));
             return (
               <Link
                 key={item.href}
