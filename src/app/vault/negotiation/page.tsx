@@ -2,16 +2,20 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  BookOpen,
   ChevronDown,
   ChevronUp,
   Download,
   Eye,
   FileText,
   GitBranch,
+  Lock,
   Plus,
+  Printer,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { DocumentUploadModal } from '@/components/DocumentUploadModal';
+import { StrategicDossierModal } from '@/components/StrategicDossierModal';
 import { WatermarkedPdfViewer } from '@/components/WatermarkedPdfViewer';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
@@ -46,6 +50,10 @@ export default function NegotiationVaultPage() {
     titleZh: string;
   } | null>(null);
   const [previewDoc, setPreviewDoc] = useState<OpenedPdfPreview | null>(null);
+  const [showDossier, setShowDossier] = useState(false);
+  const [autoPrintDossier, setAutoPrintDossier] = useState(false);
+
+  const isOwner = profile?.role === 'owner';
 
   const loadDocs = useCallback(
     async (sub: VaultSubsection) => {
@@ -123,7 +131,7 @@ export default function NegotiationVaultPage() {
           {canUpload && (
             <button
               onClick={() => setUploadTarget({ groupId: null, title: '', titleZh: '' })}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold cursor-pointer self-start"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold cursor-pointer self-start whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>{t.vault.uploadBtn}</span>
@@ -135,6 +143,57 @@ export default function NegotiationVaultPage() {
           <div className="px-4 py-3 rounded-2xl bg-red-500/10 border border-red-500/20 text-xs text-red-500">
             {actionError}
           </div>
+        )}
+
+        {/* Owner-Only Private Strategic Dossier */}
+        {isOwner && (
+          <section className="apple-card rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
+                <span className="inline-flex items-center gap-1 font-semibold text-neutral-900 dark:text-neutral-100">
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Solo Propietario</span>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>v2.1 Definitiva</span>
+                <span aria-hidden="true">·</span>
+                <span>Oculto para Partner, Legal e Ingeniería</span>
+              </div>
+              <h2 className="text-base sm:text-lg font-semibold tracking-tight text-neutral-950 dark:text-white">
+                Dossier Estratégico de Negociación — iCLOM China
+              </h2>
+              <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed max-w-2xl">
+                Marco de licencia exclusiva versión Cocina, canon de entrada (500.000 €), dirección
+                I+D (+20 % acumulativo), Anexo OEM, estándar técnico 304/316/Ti G5, blindaje
+                transferencia ×3/año, escalabilidad multi-fase y red institucional.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setAutoPrintDossier(false);
+                  setShowDossier(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Abrir Dossier v2.1</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAutoPrintDossier(true);
+                  setShowDossier(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-black/6 dark:bg-white/10 text-xs font-medium text-neutral-900 dark:text-neutral-100 hover:bg-black/10 dark:hover:bg-white/15 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Imprimir / PDF</span>
+              </button>
+            </div>
+          </section>
         )}
 
         {/* Subsections */}
@@ -302,6 +361,18 @@ export default function NegotiationVaultPage() {
           </div>
         )}
       </div>
+
+      {isOwner && showDossier && profile && (
+        <StrategicDossierModal
+          viewerName={profile.full_name}
+          viewerEmail={profile.email}
+          autoPrint={autoPrintDossier}
+          onClose={() => {
+            setShowDossier(false);
+            setAutoPrintDossier(false);
+          }}
+        />
+      )}
 
       {uploadTarget && (
         <DocumentUploadModal
