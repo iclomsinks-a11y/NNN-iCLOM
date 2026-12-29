@@ -21,7 +21,9 @@ const SECTIONS = [
   { id: 'transferencia', index: '05', label: 'Transferencia y Retracto' },
   { id: 'escalabilidad', index: '06', label: 'Escalabilidad Multi-Fase' },
   { id: 'blindaje', index: '07', label: 'Blindaje NNN e Instituciones' },
-  { id: 'galeria', index: '08', label: 'Galería Técnica y Visual' },
+  { id: 'oportunidades', index: '08', label: 'Oportunidades Venideras' },
+  { id: 'socio-eeuu', index: '09', label: 'Anexo Socio y EE. UU.' },
+  { id: 'galeria', index: '10', label: 'Galería Técnica y Visual' },
 ];
 
 interface GalleryImage {
@@ -365,11 +367,17 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                     de nuevas versiones/líneas en trámite o desarrollo (<strong>iCLOM Bath</strong>,{' '}
                     <strong>iCLOM Caravan</strong>, <strong>iCLOM Yacht</strong>,{' '}
                     <strong>iCLOM Stone</strong>, <strong>iCLOM Periferics</strong> —equipo de
-                    ósmosis externo e impulsión de gel lavavajillas bajo demanda—); y (3){' '}
+                    ósmosis externo preparado con salidas eléctrica e hidráulica para recibir el
+                    módulo extra enchufable calentador de agua caliente para infusiones, más
+                    depósito de gel lavavajillas con bomba de impulsión, sin luz UVC desinfectante
+                    por estar integrada en la unidad central—); y (3){' '}
                     <strong>cualquier mejora técnica considerable</strong>, como la{' '}
-                    <strong>integración de motor en el interior de la puerta</strong>,
-                    implementaciones sustanciales físicas o funcionales de las nuevas patentes, o
-                    desarrollos con <strong>conectividad (Bluetooth, Wi-Fi) y nueva aplicación (App)</strong>.
+                    <strong>integración de motor en el interior de la puerta</strong>, la{' '}
+                    <strong>versión Full Touch</strong> (deslizadores táctiles para regulación de
+                    caudal y temperatura, eliminando las manillas de agua fría y caliente,
+                    incorporada como mejora sustancial que implica un plus), implementaciones
+                    sustanciales físicas o funcionales de las nuevas patentes, o desarrollos con{' '}
+                    <strong>conectividad (Bluetooth, Wi-Fi) y nueva aplicación (App)</strong>.
                   </li>
                 </ul>
 
@@ -782,8 +790,22 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                 </h4>
                 <ul className="space-y-1.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 list-disc pl-5">
                   <li>
-                    <strong>Equipo de ósmosis externo:</strong> integración modular bajo encimera
-                    compatible con <strong>V2.0</strong> y <strong>Titanium Series</strong>.
+                    <strong>Equipo de ósmosis externo (preparado para módulo enchufable):</strong>{' '}
+                    integración modular bajo encimera compatible con <strong>V2.0</strong> y{' '}
+                    <strong>Titanium Series</strong>, equipado de serie con{' '}
+                    <strong>salidas dedicadas (conexión eléctrica y conexión hidráulica)</strong>{' '}
+                    para acoplar directamente el módulo extra calentador de agua.
+                  </li>
+                  <li>
+                    <strong>
+                      Extra enchufable — Calentador instantáneo de agua caliente para infusiones
+                      (85–95 °C):
+                    </strong>{' '}
+                    módulo opcional conectable directamente a las tomas eléctrica e hidráulica del
+                    equipo de ósmosis (agua purificada sin cal), con bloque instantáneo{' '}
+                    <em>thick-film</em> en acero inoxidable 316 (220 V), conducto térmico aislado
+                    PTFE y compensación NTC en boquilla, manteniendo la puerta de{' '}
+                    <strong>iCLOM</strong> en baja tensión segura (24 V).
                   </li>
                   <li>
                     <strong>Alojamiento e impulsión de gel lavavajillas:</strong> depósito externo
@@ -801,9 +823,15 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
 
               <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-white/[0.04] border border-black/8 dark:border-white/10 space-y-2">
                 <h4 className="text-sm font-semibold text-neutral-950 dark:text-white">
-                  iCLOM Stone — Unidad de Negocio Anexa Vinculada a Fase 1 (Piezas de Piedra CNC)
+                  iCLOM Stone — Unidad de Negocio Anexa Vinculada a Fase 1 (Piezas de Piedra CNC · Alto Margen)
                 </h4>
                 <ul className="space-y-1.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 list-disc pl-5">
+                  <li>
+                    <strong>Oportunidad Estratégica de Negocio Paralelo:</strong> puede llegar a ser{' '}
+                    <strong>incluso más fructífero que el propio iCLOM</strong>: el mecanizado de
+                    piedra es técnicamente más sencillo y atraerá pedidos de{' '}
+                    <strong>piedras exóticas de alto valor con márgenes altísimos</strong>.
+                  </li>
                   <li>
                     <strong>Clasificación y Protección PI (Clase 19 CNIPA):</strong> negocio anexo
                     vinculado a la instalación de <em>iCLOM</em> (requiere sus piezas exclusivas de
@@ -965,14 +993,105 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
             </div>
           </section>
 
-          {/* 08. Galería Técnica y Visual */}
+          {/* 08. Oportunidades Venideras de Alto Valor */}
+          <section
+            id="dossier-oportunidades"
+            className="space-y-4 pt-8 border-t border-black/10 dark:border-white/12 scroll-mt-24"
+          >
+            <div className="space-y-1">
+              <div className="text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                08 · Hoja de Ruta de Expansión
+              </div>
+              <h3 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+                Oportunidades Venideras de Alto Valor
+              </h3>
+            </div>
+            <p className="text-sm leading-7 text-neutral-700 dark:text-neutral-300">
+              Más allá de la versión inicial de cocina, el ecosistema <strong>iCLOM</strong> cuenta
+              con líneas y funcionalidades aún no implementadas que aportan un{' '}
+              <strong>valor diferencial y recurrente extraordinario</strong> al negocio:
+            </p>
+            <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-white/[0.04] border border-black/8 dark:border-white/10">
+              <ul className="space-y-2 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 list-disc pl-5">
+                <li>
+                  <strong>Negocio paralelo de piedras (<em>iCLOM Stone</em>):</strong> suministro de
+                  piezas de piedra CNC y pedidos de <strong>piedras exóticas de alto valor</strong>{' '}
+                  con márgenes altísimos y menor complejidad técnica.
+                </li>
+                <li>
+                  <strong>Agua caliente instantánea para infusiones (extra enchufable a ósmosis):</strong>{' '}
+                  módulo calentador instantáneo opcional acoplable directamente mediante las salidas
+                  eléctrica e hidráulica previstas en el equipo de ósmosis externo, pensado para la
+                  fuerte demanda de té e infusiones en China.
+                </li>
+                <li>
+                  <strong>Nuevas versiones sectoriales:</strong> despliegue de{' '}
+                  <strong>iCLOM Bath</strong> (baños), <strong>iCLOM Caravan</strong> (caravanas/RV)
+                  e <strong>iCLOM Yacht</strong> (náutica de lujo).
+                </li>
+                <li>
+                  <strong>Ecosistema <em>iCLOM Periferics</em>:</strong> equipos de{' '}
+                  <strong>ósmosis externos</strong> (pre-equipados con salidas eléctrica e hidráulica
+                  para el extra de agua caliente) combinados con{' '}
+                  <strong>alojamiento para gel lavavajillas con bomba integrada</strong> bajo
+                  demanda.
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          {/* 09. Anexo para el Socio y Objetivo EE. UU. */}
+          <section
+            id="dossier-socio-eeuu"
+            className="space-y-4 pt-8 border-t border-black/10 dark:border-white/12 scroll-mt-24"
+          >
+            <div className="space-y-1">
+              <div className="text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                09 · Visión Conjunta y Desembarco Internacional
+              </div>
+              <h3 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+                Anexo para el Socio: Facilidad de Entrada y Objetivo Final en EE. UU.
+              </h3>
+            </div>
+            <div className="p-5 rounded-2xl bg-blue-500/[0.07] dark:bg-blue-500/10 border border-blue-500/20 space-y-1.5">
+              <div className="text-xs font-semibold text-blue-700 dark:text-blue-300">
+                1) Facilidad de Arranque (Socio Inicial Sin Coste)
+              </div>
+              <p className="text-xs sm:text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">
+                Si Carl no estuviera de acuerdo con asumir en solitario la cantidad exigida para
+                entrar al negocio (<span className="font-mono font-semibold">500.000 €</span>),{' '}
+                <strong>puede incorporar un socio al inicio sin coste adicional para arrancar</strong>
+                . Se sugiere especialmente valorar un{' '}
+                <strong>socio del sector de la piedra (marmolista)</strong>, lo que permitiría
+                abordar desde el primer día tanto la fabricación de iCLOM como el lucrativo negocio
+                paralelo de <em>iCLOM Stone</em>.
+              </p>
+            </div>
+            <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-white/[0.04] border border-black/8 dark:border-white/10 space-y-1.5">
+              <div className="text-sm font-semibold text-neutral-950 dark:text-white">
+                2) Objetivo Final Compartido: Desembarco en Estados Unidos
+              </div>
+              <p className="text-xs sm:text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
+                La visión final del acuerdo es{' '}
+                <strong>
+                  introducir iCLOM en el mercado de Estados Unidos de la mano de Carl como
+                  fabricante
+                </strong>
+                , respaldados por la patente vigente en EE. UU., para demostrar al mercado americano
+                la capacidad industrial, tecnológica y de calidad conjunta desde el otro lado del
+                charco.
+              </p>
+            </div>
+          </section>
+
+          {/* 10. Galería Técnica y Visual */}
           <section
             id="dossier-galeria"
             className="space-y-5 pt-8 border-t border-black/10 dark:border-white/12 scroll-mt-24"
           >
             <div className="space-y-1">
               <div className="text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
-                08 · Referencia Visual y Constructiva
+                10 · Referencia Visual y Constructiva
               </div>
               <h3 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
                 Galería Técnica y Visual iCLOM
