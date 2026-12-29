@@ -37,9 +37,17 @@ const FOLDER_MATRIX: Array<{ module: VaultModule; subsection: VaultSubsection; l
   { module: 'negotiation', subsection: 'signed_contract', label: 'Negociación · Contrato Firme' },
   { module: 'legal', subsection: 'nnn_agreements', label: 'Legal · Acuerdos NNN' },
   { module: 'legal', subsection: 'ip_patents', label: 'Legal · Patentes' },
-  { module: 'engineering', subsection: 'v1_0', label: 'Ingeniería · V1.0' },
-  { module: 'engineering', subsection: 'v2_0', label: 'Ingeniería · V2.0' },
-  { module: 'engineering', subsection: 'titanium_series', label: 'Ingeniería · Titanium' },
+  { module: 'engineering', subsection: 'v1_0', label: 'Ingeniería · 01 V1.0' },
+  { module: 'engineering', subsection: 'v2_0', label: 'Ingeniería · 02 V2.0' },
+  { module: 'engineering', subsection: 'titanium_series', label: 'Ingeniería · 03 Titanium' },
+  { module: 'engineering', subsection: 'peripherals', label: 'Ingeniería · 04 Peripherals' },
+  { module: 'engineering', subsection: 'pick_tea', label: 'Ingeniería · 05 Pick Tea' },
+  { module: 'engineering', subsection: 'stone', label: 'Ingeniería · 06 Stone' },
+  { module: 'engineering', subsection: 'island', label: 'Ingeniería · 07 Island' },
+  { module: 'engineering', subsection: 'full_kitchen', label: 'Ingeniería · 08 Full Kitchen' },
+  { module: 'engineering', subsection: 'caravan_yacht', label: 'Ingeniería · 09 Caravan & Yacht' },
+  { module: 'engineering', subsection: 'bath', label: 'Ingeniería · 10 Bath' },
+  { module: 'engineering', subsection: 'full_bath', label: 'Ingeniería · 11 Full Bath' },
 ];
 
 export default function AdminPage() {

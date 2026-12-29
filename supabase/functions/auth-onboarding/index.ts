@@ -10,6 +10,14 @@ const SUBSECTION_TO_MODULE: Record<string, string> = {
   v1_0: 'engineering',
   v2_0: 'engineering',
   titanium_series: 'engineering',
+  peripherals: 'engineering',
+  pick_tea: 'engineering',
+  stone: 'engineering',
+  island: 'engineering',
+  full_kitchen: 'engineering',
+  caravan_yacht: 'engineering',
+  bath: 'engineering',
+  full_bath: 'engineering',
 };
 
 async function sha256Hex(value: string): Promise<string> {

@@ -19,6 +19,8 @@ interface DocumentUploadModalProps {
   versionGroupId?: string | null;
   defaultTitle?: string;
   defaultTitleZh?: string;
+  defaultDescription?: string;
+  sectionLabel?: string;
   accept?: string;
   notifyEvent?: 'technical_drawing_uploaded' | 'negotiation_proposal' | null;
   onClose: () => void;
@@ -42,6 +44,8 @@ export function DocumentUploadModal({
   versionGroupId = null,
   defaultTitle = '',
   defaultTitleZh = '',
+  defaultDescription = '',
+  sectionLabel,
   accept = '.pdf,.step,.stp,.stl,.iges,.igs,.sldprt,.sldasm,.zip,.doc,.docx',
   notifyEvent = null,
   onClose,
@@ -225,7 +229,7 @@ export function DocumentUploadModal({
         p_subsection: subsection,
         p_title: finalTitle,
         p_title_zh: titleZh.trim(),
-        p_description: '',
+        p_description: defaultDescription,
         p_file_name: file.name,
         p_file_extension: ext,
         p_mime_type: file.type || 'application/octet-stream',
@@ -275,7 +279,9 @@ export function DocumentUploadModal({
               {versionGroupId ? t.uploadModal.newVersionTitle : t.uploadModal.title}
             </h3>
             <p className="text-xs text-neutral-500 mt-0.5">
-              Soporte TUS reanudable para archivos CAD STEP/STL de gran tamaño (&gt;50 MB)
+              {sectionLabel
+                ? `Sección destino: ${sectionLabel} · Soporte TUS reanudable (>50 MB)`
+                : 'Soporte TUS reanudable para archivos CAD STEP/STL de gran tamaño (>50 MB)'}
             </p>
           </div>
           <button

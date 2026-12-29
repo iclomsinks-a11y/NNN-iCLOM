@@ -28,6 +28,14 @@ DO $$ BEGIN
     'v1_0',
     'v2_0',
     'titanium_series',
+    'peripherals',
+    'pick_tea',
+    'stone',
+    'island',
+    'full_kitchen',
+    'caravan_yacht',
+    'bath',
+    'full_bath',
     'future_rd'
   );
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;

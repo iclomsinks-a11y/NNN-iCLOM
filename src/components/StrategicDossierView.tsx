@@ -310,9 +310,11 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                   marcas <strong>iCLOM</strong>, <strong>iCLOM Kitchen</strong>,{' '}
                   <strong>iCLOM Bath</strong>, <strong>iCLOM Caravan</strong>,{' '}
                   <strong>iCLOM Yacht</strong>, <strong>iCLOM Stone</strong>,{' '}
-                  <strong>iCLOM Peripherals</strong> e <strong>iCLOM Living</strong> ante la CNIPA en
-                  las clases estratégicas (<strong>Clases 11, 20, 19, 37 y 42</strong>), prohibiendo
-                  cualquier registro paralelo por parte de Carl o sus filiales.
+                  <strong>iCLOM Peripherals</strong>, <strong>iCLOM Pick Tea</strong>,{' '}
+                  <strong>iCLOM Island</strong>, <strong>iCLOM Full Kitchen</strong> e{' '}
+                  <strong>iCLOM Living</strong> ante la CNIPA en las clases estratégicas (
+                  <strong>Clases 11, 20, 19, 37 y 42</strong>), prohibiendo cualquier registro
+                  paralelo por parte de Carl o sus filiales.
                 </p>
               </div>
 
@@ -385,51 +387,175 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                   <table className="w-full text-left border-collapse text-xs sm:text-sm">
                     <thead>
                       <tr className="border-b border-black/15 dark:border-white/15 text-neutral-500 dark:text-neutral-400">
-                        <th className="py-2.5 pr-4 font-semibold">Hito / Activador Acumulativo (+20 %)</th>
-                        <th className="py-2.5 px-3 font-semibold">Cálculo</th>
+                        <th className="py-2.5 pr-4 font-semibold w-[46%]">
+                          Hito / Activador Acumulativo (+20 %) y Origen del Aumento
+                        </th>
+                        <th className="py-2.5 px-3 font-semibold">Cálculo y % s/ Base</th>
                         <th className="py-2.5 px-3 font-semibold text-right">Mensual Neto</th>
                         <th className="py-2.5 pl-3 font-semibold text-right">Anual Neto</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-black/8 dark:divide-white/10">
                       <tr>
-                        <td className="py-2.5 pr-4">Salario base inicial</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums text-neutral-500">—</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">6.000,00 €</td>
-                        <td className="py-2.5 pl-3 font-mono tabular-nums text-right whitespace-nowrap">72.000,00 €</td>
+                        <td className="py-3 pr-4 align-top">
+                          <div className="font-semibold text-neutral-950 dark:text-white">
+                            Salario base inicial (Base 0 %)
+                          </div>
+                          <div className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                            Dirección de Diseño e I+D dedicada a la puesta en marcha industrial y
+                            calidad de <strong>iCLOM Kitchen (Fase 1 · V1.0)</strong> en China.
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 align-top font-mono tabular-nums text-neutral-500 whitespace-nowrap">
+                          Base (0 %)
+                        </td>
+                        <td className="py-3 px-3 align-top font-mono tabular-nums font-semibold text-right whitespace-nowrap">
+                          6.000,00 €
+                        </td>
+                        <td className="py-3 pl-3 align-top font-mono tabular-nums text-right whitespace-nowrap">
+                          72.000,00 €
+                        </td>
                       </tr>
                       <tr>
-                        <td className="py-2.5 pr-4">+1 hito (patente/MU, nueva versión, mejora técnica o nuevo socio)</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">6.000 € × 1,20</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">7.200,00 €</td>
-                        <td className="py-2.5 pl-3 font-mono tabular-nums text-right whitespace-nowrap">86.400,00 €</td>
+                        <td className="py-3 pr-4 align-top">
+                          <div className="font-semibold text-neutral-950 dark:text-white">
+                            +1 hito acumulado (+20 % sobre base)
+                          </div>
+                          <div className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                            Se activa al liberarse el primer hito: p. ej., registro de la 1.ª nueva{' '}
+                            <strong>patente/MU</strong> (como el{' '}
+                            <strong>motor interno en puerta V2.0</strong>), lanzamiento de una nueva
+                            línea (<em>Peripherals</em>, <em>Stone</em>, <em>Bath</em>…), una mejora
+                            técnica mayor o la entrada de un nuevo socio.
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 align-top font-mono tabular-nums whitespace-nowrap">
+                          <div>6.000 € × 1,20</div>
+                          <div className="text-[11px] text-neutral-500">+20,0 % s/ base</div>
+                        </td>
+                        <td className="py-3 px-3 align-top font-mono tabular-nums font-semibold text-right whitespace-nowrap">
+                          7.200,00 €
+                        </td>
+                        <td className="py-3 pl-3 align-top font-mono tabular-nums text-right whitespace-nowrap">
+                          86.400,00 €
+                        </td>
                       </tr>
                       <tr>
-                        <td className="py-2.5 pr-4">+2 hitos acumulados</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">7.200 € × 1,20</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">8.640,00 €</td>
-                        <td className="py-2.5 pl-3 font-mono tabular-nums text-right whitespace-nowrap">103.680,00 €</td>
+                        <td className="py-3 pr-4 align-top">
+                          <div className="font-semibold text-neutral-950 dark:text-white">
+                            +2 hitos acumulados (+20 % sobre tramo anterior)
+                          </div>
+                          <div className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                            Aplica al sumarse un 2.º activador: p. ej., 2.ª patente/MU de los 4
+                            avances, implementación de la <strong>versión Full Touch</strong>{' '}
+                            (deslizadores táctiles sin manillas), o despliegue de{' '}
+                            <strong>iCLOM Peripherals</strong> (ósmosis con salidas eléctrica e
+                            hidráulica + extra calentador instantáneo + gel) /{' '}
+                            <strong>iCLOM Stone</strong>.
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 align-top font-mono tabular-nums whitespace-nowrap">
+                          <div>7.200 € × 1,20</div>
+                          <div className="text-[11px] text-neutral-500">+44,0 % s/ base</div>
+                        </td>
+                        <td className="py-3 px-3 align-top font-mono tabular-nums font-semibold text-right whitespace-nowrap">
+                          8.640,00 €
+                        </td>
+                        <td className="py-3 pl-3 align-top font-mono tabular-nums text-right whitespace-nowrap">
+                          103.680,00 €
+                        </td>
                       </tr>
                       <tr>
-                        <td className="py-2.5 pr-4">+3 hitos acumulados</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">8.640 € × 1,20</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">10.368,00 €</td>
-                        <td className="py-2.5 pl-3 font-mono tabular-nums text-right whitespace-nowrap">124.416,00 €</td>
+                        <td className="py-3 pr-4 align-top">
+                          <div className="font-semibold text-neutral-950 dark:text-white">
+                            +3 hitos acumulados (+20 % sobre tramo anterior)
+                          </div>
+                          <div className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                            Aplica al sumarse un 3.er activador: p. ej., 3.ª patente/MU liberada,
+                            desarrollo de <strong>conectividad Bluetooth/Wi-Fi + App oficial</strong>{' '}
+                            o apertura de una nueva versión sectorial (<em>iCLOM Bath</em>,{' '}
+                            <em>Caravan</em> o <em>Yacht</em>).
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 align-top font-mono tabular-nums whitespace-nowrap">
+                          <div>8.640 € × 1,20</div>
+                          <div className="text-[11px] text-neutral-500">+72,8 % s/ base</div>
+                        </td>
+                        <td className="py-3 px-3 align-top font-mono tabular-nums font-semibold text-right whitespace-nowrap">
+                          10.368,00 €
+                        </td>
+                        <td className="py-3 pl-3 align-top font-mono tabular-nums text-right whitespace-nowrap">
+                          124.416,00 €
+                        </td>
                       </tr>
                       <tr>
-                        <td className="py-2.5 pr-4">+4 hitos acumulados</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">10.368 € × 1,20</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">12.441,60 €</td>
-                        <td className="py-2.5 pl-3 font-mono tabular-nums text-right whitespace-nowrap">149.299,20 €</td>
+                        <td className="py-3 pr-4 align-top">
+                          <div className="font-semibold text-neutral-950 dark:text-white">
+                            +4 hitos acumulados (+20 % sobre tramo anterior)
+                          </div>
+                          <div className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                            Aplica al completarse un 4.º activador: p. ej., cierre de la hoja de
+                            ruta de los <strong>4 avances técnicos patentados</strong> o combinación
+                            con la <strong>entrada de un nuevo socio además de Carl</strong>.
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 align-top font-mono tabular-nums whitespace-nowrap">
+                          <div>10.368 € × 1,20</div>
+                          <div className="text-[11px] text-neutral-500">+107,4 % s/ base</div>
+                        </td>
+                        <td className="py-3 px-3 align-top font-mono tabular-nums font-semibold text-right whitespace-nowrap">
+                          12.441,60 €
+                        </td>
+                        <td className="py-3 pl-3 align-top font-mono tabular-nums text-right whitespace-nowrap">
+                          149.299,20 €
+                        </td>
                       </tr>
                       <tr>
-                        <td className="py-2.5 pr-4">+<em>k</em> hitos adicionales o entrada de nuevo socio</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">Vigente × 1,20ⁿ</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-right whitespace-nowrap">Compuesto +20 %</td>
-                        <td className="py-2.5 pl-3 font-mono tabular-nums text-right whitespace-nowrap">Proporcional (×12)</td>
+                        <td className="py-3 pr-4 align-top">
+                          <div className="font-semibold text-neutral-950 dark:text-white">
+                            +<em>k</em> hitos adicionales o entrada de nuevo socio
+                          </div>
+                          <div className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                            Sin techo rígido: cada nueva patente/MU, nueva línea comercial, mejora
+                            técnica sustancial o incorporación de un nuevo socio adicional vuelve a
+                            multiplicar por <span className="font-mono">1,20</span> el salario neto
+                            vigente en ese momento.
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 align-top font-mono tabular-nums whitespace-nowrap">
+                          Vigente × 1,20ⁿ
+                        </td>
+                        <td className="py-3 px-3 align-top font-mono tabular-nums font-semibold text-right whitespace-nowrap">
+                          Compuesto +20 %
+                        </td>
+                        <td className="py-3 pl-3 align-top font-mono tabular-nums text-right whitespace-nowrap">
+                          Proporcional (×12)
+                        </td>
                       </tr>
                     </tbody>
                   </table>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-white/[0.04] border border-black/8 dark:border-white/10 space-y-1.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
+                  <div className="font-semibold text-neutral-950 dark:text-white">
+                    ¿De dónde vienen los porcentajes y por qué el +20 % es compuesto?
+                  </div>
+                  <p>
+                    Cada incremento se calcula multiplicando por{' '}
+                    <span className="font-mono font-semibold">1,20</span> el{' '}
+                    <strong>salario neto vigente inmediatamente anterior</strong> (no como un fijo
+                    lineal de 1.200 € sobre los 6.000 € iniciales), generando subidas acumuladas de{' '}
+                    <span className="font-mono">+20 % → +44 % → +72,8 % → +107,4 %</span>. Los
+                    aumentos proceden de <strong>cuatro fuentes objetivas acumulables</strong>: (1){' '}
+                    <strong>blindaje de PI</strong> (cada patente/MU alarga la exclusividad legal en
+                    China), (2) <strong>expansión de catálogo</strong> (nuevas líneas de ingresos
+                    como <em>Stone</em>, <em>Peripherals</em> o <em>Bath</em>), (3){' '}
+                    <strong>salto de valor del producto</strong> (mejoras considerables como motor
+                    interno, <em>Full Touch</em> o conectividad/App que elevan el precio de venta),
+                    y (4) <strong>escalado societario</strong> (entrada de nuevos socios además de
+                    Carl). Para Carl es un mecanismo justo y auto-financiado: el honorario solo sube
+                    cuando ya ha recibido un activo nuevo concreto que multiplica el negocio.
+                  </p>
                 </div>
               </div>
             </div>
@@ -706,8 +832,16 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                       <div className="text-xs text-blue-600 dark:text-blue-400">Contrato Actual</div>
                     </td>
                     <td className="py-3.5 px-3 align-top">
-                      <strong>iCLOM Kitchen (versión Cocina)</strong> (+ 4 avances técnicos
-                      pendientes) + Anexo OEM Resto del Mundo.
+                      <strong>iCLOM Kitchen (versión Cocina · Arquitectura modular evolutiva)</strong>{' '}
+                      (+ 4 avances técnicos pendientes) + Anexo OEM Resto del Mundo.{' '}
+                      <span className="text-neutral-600 dark:text-neutral-400">
+                        La <strong>V1.0 es adaptable a V2.0</strong> sin necesidad de comprar una
+                        nueva unidad y se escala a gusto del cliente: puede incorporar solo luz
+                        desinfectante UVC (sin ósmosis ni gel), añadir{' '}
+                        <strong>iCLOM Peripherals</strong> (ósmosis + bomba de gel) y sumar la
+                        oferta extra enchufable <strong>iCLOM Pick Tea</strong> (agua caliente para
+                        té).
+                      </span>
                     </td>
                     <td className="py-3.5 pl-3 align-top">
                       Incluido en el marco v2.1 (
@@ -723,9 +857,13 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                       <div className="text-xs text-neutral-500">Excluida de Fase 1</div>
                     </td>
                     <td className="py-3.5 px-3 align-top">
-                      <strong>iCLOM Bath</strong> (versión Baños en desarrollo por el inventor),{' '}
-                      <strong>iCLOM Caravan</strong> (RV) e <strong>iCLOM Yacht</strong>. Cada una
-                      con funcionalidades y patentes independientes.
+                      <strong>iCLOM Bath (ejecutado en 2 fases):</strong> (1){' '}
+                      <strong>encimera con lavabo único y configuraciones de lavabo doble, triple o cuádruple</strong>{' '}
+                      para zonas de alta ocupación (hoteles, salas de eventos, espacios públicos,
+                      etc.); (2) <strong>baño completo con diseño iCLOM</strong> en sanitarios,
+                      ducha, bañera, lámparas y mobiliario de baño en general. Además,{' '}
+                      <strong>iCLOM Caravan</strong> (RV) e <strong>iCLOM Yacht</strong> (cada una
+                      con funcionalidades y patentes independientes).
                     </td>
                     <td className="py-3.5 pl-3 align-top">
                       <strong>Excluidas del contrato inicial.</strong> Opción de primera preferencia
@@ -745,19 +883,21 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                       <div className="text-xs text-neutral-500">Preferencia + Suministro</div>
                     </td>
                     <td className="py-3.5 px-3 align-top">
-                      <strong>Isla iCLOM</strong> (mobiliario de cocina) y{' '}
-                      <strong>Cocina Completa iCLOM</strong>.
+                      <strong>iCLOM Island</strong> (isla de cocina diseño iCLOM) e{' '}
+                      <strong>iCLOM Full Kitchen</strong> (cocina completa diseño iCLOM, barajando
+                      cooperación con fabricantes de electrodomésticos o línea propia de I+D para
+                      diseñar electrodomésticos iCLOM).
                     </td>
                     <td className="py-3.5 pl-3 align-top">
                       <strong>Excluidas de Fase 1, respetando la exclusividad de Cocina en China:</strong>{' '}
                       (1) <strong>Derecho de primera preferencia (90 días)</strong> para que Carl
                       licencie su explotación en China bajo un{' '}
                       <strong>anexo económico independiente</strong>; (2) si declina o no asume la
-                      fabricación de mobiliario, el titular podrá aliar la marca con un fabricante
-                      de cocinas en China con{' '}
+                      fabricación de mobiliario, el titular podrá negociar y aliar la marca con{' '}
+                      <strong>cualquier otro inversor, socio o fabricante</strong> con{' '}
                       <strong>
                         obligación contractual de comprar el 100 % de los módulos{' '}
-                        <em>iCLOM Kitchen</em> integrados a Carl
+                        <em>iCLOM Kitchen</em> integrados para China a Carl
                       </strong>
                       .
                     </td>
@@ -768,8 +908,13 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                       <div className="text-xs text-neutral-500">Reservada con Preferencia</div>
                     </td>
                     <td className="py-3.5 px-3 align-top">
-                      <strong>iCLOM Living</strong> (vivienda integral y promociones residenciales
-                      hasta portal/urbanización).
+                      <strong>iCLOM Living</strong> (<strong>villas independientes, apartamentos y urbanizaciones</strong>{' '}
+                      integrales hasta el portal).{' '}
+                      <span className="text-neutral-600 dark:text-neutral-400">
+                        Horizonte futuro abierto reservado al titular: expansión posterior hacia{' '}
+                        <strong>hoteles iCLOM</strong> o incluso{' '}
+                        <strong>vehículos / movilidad iCLOM</strong>.
+                      </span>
                     </td>
                     <td className="py-3.5 pl-3 align-top">
                       <strong>Reservada al titular (sin exclusividad automática para Carl)</strong>{' '}
@@ -779,8 +924,17 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                       <strong>
                         garantía de proveedor exclusivo de hardware <em>iCLOM Kitchen</em>
                       </strong>{' '}
-                      para toda promoción <em>iCLOM Living</em> ejecutada en China, potenciando su
-                      volumen y prestigio de marca.
+                      para toda promoción <em>iCLOM Living</em> ejecutada en China, así como de{' '}
+                      <strong>
+                        <em>iCLOM Bath</em> si ya ostenta la exclusividad sobre ello en China
+                      </strong>
+                      ; si no la tiene por haberla rehusado en su momento, deberá comprar las
+                      unidades al <strong>proveedor oficial con licencia en China</strong>; y si aún
+                      no existe ningún socio con potestad de explotación de <em>iCLOM Bath</em>,{' '}
+                      <strong>
+                        la explotación de <em>iCLOM Bath</em> irá incluida en la oferta
+                      </strong>
+                      .
                     </td>
                   </tr>
                 </tbody>
@@ -790,9 +944,15 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
               <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-white/[0.04] border border-black/8 dark:border-white/10 space-y-2">
                 <h4 className="text-sm font-semibold text-neutral-950 dark:text-white">
-                  iCLOM Peripherals — Módulos Auxiliares Externos Bajo Encimera (V2.0 y Titanium Series)
+                  iCLOM Peripherals &amp; iCLOM Pick Tea — Escalabilidad Modular a la Carta
                 </h4>
                 <ul className="space-y-1.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 list-disc pl-5">
+                  <li>
+                    <strong>Escalabilidad V1.0 → V2.0 sin sustituir unidad:</strong> el cliente
+                    puede ampliar su <strong>V1.0 a V2.0</strong> y configurar extras a la carta
+                    (por ejemplo, incorporar solo luz desinfectante UVC sin ósmosis ni gel, o
+                    acogerse a <em>iCLOM Peripherals</em> y <em>iCLOM Pick Tea</em>).
+                  </li>
                   <li>
                     <strong>Equipo de ósmosis externo (preparado para módulo enchufable):</strong>{' '}
                     integración modular bajo encimera compatible con <strong>V2.0</strong> y{' '}
@@ -802,13 +962,12 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                   </li>
                   <li>
                     <strong>
-                      Extra enchufable — Calentador instantáneo de agua caliente para infusiones
-                      (85–95 °C):
+                      iCLOM Pick Tea (extra enchufable — agua caliente para té/infusiones 85–95 °C):
                     </strong>{' '}
-                    módulo opcional conectable directamente a las tomas eléctrica e hidráulica del
-                    equipo de ósmosis (agua purificada sin cal), con bloque instantáneo{' '}
-                    <em>thick-film</em> en acero inoxidable 316 (220 V), conducto térmico aislado
-                    PTFE y compensación NTC en boquilla, manteniendo la puerta de{' '}
+                    oferta adicional opcional conectable directamente a las tomas eléctrica e
+                    hidráulica del equipo de ósmosis (agua purificada sin cal), con bloque
+                    instantáneo <em>thick-film</em> en acero inoxidable 316 (220 V), conducto
+                    térmico aislado PTFE y compensación NTC en boquilla, manteniendo la puerta de{' '}
                     <strong>iCLOM</strong> en baja tensión segura (24 V).
                   </li>
                   <li>
@@ -819,8 +978,9 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                   <li>
                     <strong>Delimitación frente al núcleo iCLOM:</strong> la{' '}
                     <strong>luz desinfectante UVC</strong> (con cristal de cuarzo obligatorio) queda
-                    excluida de <em>iCLOM Peripherals</em> al ir integrada físicamente de serie dentro
-                    del cuerpo de <strong>iCLOM</strong>.
+                    excluida de <em>iCLOM Peripherals</em> al ir integrada físicamente de serie
+                    dentro del cuerpo de <strong>iCLOM</strong> en las versiones{' '}
+                    <strong>V1.0</strong> y <strong>V2.0</strong>.
                   </li>
                 </ul>
               </div>
@@ -1023,22 +1183,30 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                   con márgenes altísimos y menor complejidad técnica.
                 </li>
                 <li>
-                  <strong>Agua caliente instantánea para infusiones (extra enchufable a ósmosis):</strong>{' '}
-                  módulo calentador instantáneo opcional acoplable directamente mediante las salidas
-                  eléctrica e hidráulica previstas en el equipo de ósmosis externo, pensado para la
-                  fuerte demanda de té e infusiones en China.
+                  <strong>
+                    <em>iCLOM Pick Tea</em> (agua caliente instantánea para infusiones enchufable a
+                    ósmosis):
+                  </strong>{' '}
+                  oferta extra opcional acoplable directamente mediante las salidas eléctrica e
+                  hidráulica previstas en el equipo de ósmosis externo, pensada para la fuerte
+                  demanda de té e infusiones en China.
                 </li>
                 <li>
-                  <strong>Nuevas versiones sectoriales:</strong> despliegue de{' '}
-                  <strong>iCLOM Bath</strong> (baños), <strong>iCLOM Caravan</strong> (caravanas/RV)
-                  e <strong>iCLOM Yacht</strong> (náutica de lujo).
+                  <strong>Nuevas versiones sectoriales y arquitectura en fases:</strong> despliegue
+                  de <strong>iCLOM Bath</strong> en 2 fases (1: encimeras de lavabo único, doble,
+                  triple o cuádruple para hoteles/eventos/espacios públicos; 2: baño completo diseño
+                  iCLOM), <strong>iCLOM Caravan</strong> (RV), <strong>iCLOM Yacht</strong>,{' '}
+                  <strong>iCLOM Island</strong>, <strong>iCLOM Full Kitchen</strong> (con
+                  cooperación de fabricantes de electrodomésticos o I+D propio) e{' '}
+                  <strong>iCLOM Living</strong> (villas, apartamentos, urbanizaciones y horizonte
+                  futuro hacia hoteles o vehículos iCLOM).
                 </li>
                 <li>
-                  <strong>Ecosistema <em>iCLOM Peripherals</em>:</strong> equipos de{' '}
-                  <strong>ósmosis externos</strong> (pre-equipados con salidas eléctrica e hidráulica
-                  para el extra de agua caliente) combinados con{' '}
-                  <strong>alojamiento para gel lavavajillas con bomba integrada</strong> bajo
-                  demanda.
+                  <strong>Ecosistema modular <em>iCLOM Peripherals</em>:</strong> la{' '}
+                  <strong>V1.0 es adaptable a V2.0</strong> sin comprar nueva unidad y escalable a
+                  la carta con equipos de <strong>ósmosis externos</strong> (pre-equipados para{' '}
+                  <em>iCLOM Pick Tea</em>) y{' '}
+                  <strong>alojamiento de gel lavavajillas con bomba integrada</strong>.
                 </li>
               </ul>
             </div>

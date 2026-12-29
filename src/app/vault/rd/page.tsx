@@ -1,17 +1,37 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { ArrowUpRight, Box, Download, Eye, Lock, Plus, Shield, Sparkles } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Box,
+  CheckCircle2,
+  Download,
+  Eye,
+  Lightbulb,
+  Lock,
+  Plus,
+  Shield,
+  Sparkles,
+} from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { Cad3DViewer } from '@/components/Cad3DViewer';
 import { DocumentUploadModal } from '@/components/DocumentUploadModal';
+import { ProductSectionSelector } from '@/components/ProductSectionSelector';
 import { RdAccessModal } from '@/components/RdAccessModal';
 import { RdImprovementModal } from '@/components/RdImprovementModal';
 import { WatermarkedPdfViewer } from '@/components/WatermarkedPdfViewer';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
+import { pickText } from '@/data/engineeringSections';
 import { RD_IMPROVEMENTS, type RdImprovement } from '@/data/rdImprovements';
+import {
+  getRdSection,
+  makeProductTag,
+  matchesProductSection,
+  RD_SELECTOR_ITEMS,
+  type RdProductSectionId,
+} from '@/data/vaultProductSections';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 import {
   fetchCadReadonlySession,
@@ -27,6 +47,7 @@ export default function RdVaultPage() {
   const { profile, hasRdAccess } = useAuth();
   const { lang, t } = useI18n();
 
+  const [selectedSection, setSelectedSection] = useState<RdProductSectionId>('v2_0');
   const [docs, setDocs] = useState<VaultDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [showUpload, setShowUpload] = useState(false);
@@ -38,6 +59,7 @@ export default function RdVaultPage() {
 
   const isOwner = profile?.role === 'owner';
   const isZh = lang === 'zh';
+  const activeRdSection = useMemo(() => getRdSection(selectedSection), [selectedSection]);
 
   const loadRdDocs = useCallback(async () => {
     if (!profile || !hasRdAccess || !isSupabaseConfigured) {
@@ -46,22 +68,51 @@ export default function RdVaultPage() {
       return;
     }
     setLoading(true);
-    const supabase = getSupabaseClient();
-    const { data } = await supabase
-      .from('documents')
-      .select('*')
-      .eq('module', 'rd')
-      .eq('subsection', 'future_rd')
-      .eq('is_latest', true)
-      .order('created_at', { ascending: false });
+    try {
+      const supabase = getSupabaseClient();
+      const { data } = await supabase
+        .from('documents')
+        .select('*')
+        .eq('module', 'rd')
+        .eq('subsection', 'future_rd')
+        .eq('is_latest', true)
+        .order('created_at', { ascending: false });
 
-    setDocs((data as VaultDocument[]) ?? []);
-    setLoading(false);
+      setDocs((data as VaultDocument[]) ?? []);
+    } catch {
+      setDocs([]);
+    } finally {
+      setLoading(false);
+    }
   }, [profile, hasRdAccess]);
 
   useEffect(() => {
     loadRdDocs();
   }, [loadRdDocs]);
+
+  const countsBySection = useMemo(() => {
+    const counts: Partial<Record<RdProductSectionId, number>> = {};
+    for (const item of RD_SELECTOR_ITEMS) {
+      const fileCount = docs.filter((doc) =>
+        matchesProductSection(doc, item.id, 'ideas_hub')
+      ).length;
+      const improvementCount = RD_IMPROVEMENTS.filter(
+        (imp) => imp.productSection === item.id
+      ).length;
+      counts[item.id] = fileCount + improvementCount;
+    }
+    return counts;
+  }, [docs]);
+
+  const sectionImprovements = useMemo(
+    () => RD_IMPROVEMENTS.filter((imp) => imp.productSection === selectedSection),
+    [selectedSection]
+  );
+
+  const sectionDocs = useMemo(
+    () => docs.filter((doc) => matchesProductSection(doc, selectedSection, 'ideas_hub')),
+    [docs, selectedSection]
+  );
 
   const handleOpen = async (doc: VaultDocument, mode: 'preview' | 'download') => {
     setActionError(null);
@@ -90,20 +141,22 @@ export default function RdVaultPage() {
         </div>
       ) : (
         <div className="space-y-6">
+          {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-400 text-[13px] font-semibold mb-2">
-                <Sparkles className="w-3 h-3" />
+              <div className="flex items-center gap-1.5 text-xs font-medium text-purple-600 dark:text-purple-400 mb-1">
+                <Sparkles className="w-3.5 h-3.5" />
                 <span>{t.vault.rdPrivateBadge}</span>
               </div>
               <h1 className="text-2xl font-semibold tracking-tight">{t.vault.rd.title}</h1>
-              <p className="text-xs text-neutral-600 dark:text-neutral-200 mt-0.5">
+              <p className="text-xs text-neutral-600 dark:text-neutral-300 mt-0.5">
                 {t.vault.rd.desc}
               </p>
             </div>
 
             {isOwner && (
               <button
+                type="button"
                 onClick={() => setShowUpload(true)}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold cursor-pointer self-start whitespace-nowrap shrink-0"
               >
@@ -119,117 +172,264 @@ export default function RdVaultPage() {
             </div>
           )}
 
-          {/* Mejoras I+D del Producto (Incremental) */}
-          <section className="space-y-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <div>
-                <h2 className="text-base font-semibold tracking-tight text-neutral-950 dark:text-white">
-                  {isZh ? '研发技术改进目录' : 'Mejoras de I+D en desarrollo'}
+          {/* Product R&D Sections Selector: 01 V1.0 -> 11 Full Bath + 12 Hub de Ideas */}
+          <ProductSectionSelector
+            items={RD_SELECTOR_ITEMS}
+            selectedId={selectedSection}
+            onSelect={setSelectedSection}
+            lang={lang}
+            countsBySection={countsBySection}
+            extraFamilyFilter={{
+              id: 'ideas',
+              label: { es: 'Hub de Ideas', en: 'Ideas Hub', zh: '创意孵化中心' },
+            }}
+            heading={
+              isZh
+                ? '未来研发分区 (01 V1.0 — 11 Full Bath + 12 创意孵化中心)'
+                : lang === 'en'
+                  ? 'Future R&D Sections (01 V1.0 — 11 Full Bath + 12 Ideas Hub)'
+                  : 'Secciones de I+D Futuro (01 V1.0 — 11 Full Bath + 12 Hub de Ideas)'
+            }
+            subheading={
+              isZh
+                ? '覆盖各产品线演进路线，并预留开放式创意孵化中心用于全新构想与未来实施'
+                : lang === 'en'
+                  ? 'Evolution tracks for every product line plus an open Ideas Hub for future implementations'
+                  : 'Todas las líneas de producto preparadas con su alcance de innovación, dejando la puerta abierta a nuevas implementaciones en el Hub de Ideas'
+            }
+          />
+
+          {/* Selected R&D Section Explanation & Focus Card */}
+          <article className="apple-card rounded-3xl p-6 sm:p-7 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div className="space-y-2 max-w-3xl">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
+                  <span className="font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100">
+                    {activeRdSection.code}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{pickText(activeRdSection.categoryLabel, lang)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{pickText(activeRdSection.stageLabel, lang)}</span>
+                </div>
+
+                <h2 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white flex items-center gap-2">
+                  {selectedSection === 'ideas_hub' && (
+                    <Lightbulb className="w-5 h-5 text-amber-500 shrink-0" />
+                  )}
+                  <span>{activeRdSection.name}</span>
                 </h2>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  {isZh
-                    ? '按项归档的下一代 iCLOM 机械与工程演进方案'
-                    : 'Evoluciones mecánicas y técnicas documentadas paso a paso para próximas generaciones de iCLOM'}
+
+                <p className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
+                  {pickText(activeRdSection.explanation, lang)}
                 </p>
               </div>
-              <span className="text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
-                {RD_IMPROVEMENTS.length}{' '}
-                {isZh ? '项改进' : RD_IMPROVEMENTS.length === 1 ? 'mejora' : 'mejoras'}
-              </span>
+
+              {isOwner && (
+                <button
+                  type="button"
+                  onClick={() => setShowUpload(true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 self-start"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>
+                    {isZh
+                      ? `上传至 ${activeRdSection.name}`
+                      : lang === 'en'
+                        ? `Upload to ${activeRdSection.name}`
+                        : `Subir a ${activeRdSection.name}`}
+                  </span>
+                </button>
+              )}
             </div>
 
-            <div className="space-y-4">
-              {RD_IMPROVEMENTS.map((item) => {
-                const title = isZh ? item.titleZh : item.titleEs;
-                const summary = isZh ? item.summaryZh : item.summaryEs;
-                const stage = isZh ? item.stageZh : item.stageEs;
-                return (
-                  <article
-                    key={item.id}
-                    className="apple-card rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
+            <div className="pt-4 border-t border-black/8 dark:border-white/10 space-y-2">
+              <div className="text-xs font-semibold text-neutral-900 dark:text-white">
+                {selectedSection === 'ideas_hub'
+                  ? isZh
+                    ? '开放式未来构想方向'
+                    : lang === 'en'
+                      ? 'Open exploration & future implementation tracks'
+                      : 'Líneas abiertas para nuevas implementaciones'
+                  : isZh
+                    ? '本分区核心研发方向'
+                    : lang === 'en'
+                      ? 'Planned R&D focus areas for this section'
+                      : 'En qué consiste la I+D prevista en esta sección'}
+              </div>
+              <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                {activeRdSection.focusAreas.map((focus) => (
+                  <li
+                    key={focus.es}
+                    className="flex items-start gap-2 text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed"
                   >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedImprovement(item)}
-                      className="lg:col-span-6 relative aspect-video lg:aspect-auto lg:min-h-[290px] bg-black overflow-hidden group cursor-pointer text-left"
-                      aria-label={`Ampliar ${title}`}
-                    >
-                      <Image
-                        src={item.imagePath}
-                        alt={isZh ? item.imageAltZh : item.imageAltEs}
-                        fill
-                        unoptimized
-                        className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                        sizes="(max-width: 1024px) 100vw, 50vw"
-                      />
-                    </button>
+                    <CheckCircle2 className="w-3.5 h-3.5 text-purple-500 shrink-0 mt-0.5" />
+                    <span>{pickText(focus, lang)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-                    <div className="lg:col-span-6 p-6 sm:p-7 flex flex-col justify-between gap-5">
-                      <div className="space-y-3">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
-                          <span className="font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100">
-                            {item.code}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span>{stage}</span>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400 pt-3 border-t border-black/8 dark:border-white/10">
+              {pickText(activeRdSection.ipRule, lang)}
+            </p>
+          </article>
+
+          {/* Documented R&D Improvements belonging to this section (e.g., ID-01 under V2.0) */}
+          {sectionImprovements.length > 0 && (
+            <section className="space-y-4">
+              <div className="flex items-baseline justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-semibold tracking-tight text-neutral-950 dark:text-white">
+                    {isZh
+                      ? `${activeRdSection.name} · 已归档研发技术改进`
+                      : `Mejoras de I+D documentadas · ${activeRdSection.name}`}
+                  </h3>
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                    {isZh
+                      ? '按项归档的下一代 iCLOM 机械与工程演进方案'
+                      : 'Evoluciones mecánicas y técnicas documentadas paso a paso para esta línea'}
+                  </p>
+                </div>
+                <span className="text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                  {sectionImprovements.length}{' '}
+                  {isZh
+                    ? '项改进'
+                    : sectionImprovements.length === 1
+                      ? 'mejora'
+                      : 'mejoras'}
+                </span>
+              </div>
+
+              <div className="space-y-4">
+                {sectionImprovements.map((item) => {
+                  const title = isZh ? item.titleZh : item.titleEs;
+                  const summary = isZh ? item.summaryZh : item.summaryEs;
+                  const stage = isZh ? item.stageZh : item.stageEs;
+                  return (
+                    <article
+                      key={item.id}
+                      className="apple-card rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setSelectedImprovement(item)}
+                        className="lg:col-span-6 relative aspect-video lg:aspect-auto lg:min-h-[290px] bg-black overflow-hidden group cursor-pointer text-left"
+                        aria-label={`Ampliar ${title}`}
+                      >
+                        <Image
+                          src={item.imagePath}
+                          alt={isZh ? item.imageAltZh : item.imageAltEs}
+                          fill
+                          unoptimized
+                          className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                          sizes="(max-width: 1024px) 100vw, 50vw"
+                        />
+                      </button>
+
+                      <div className="lg:col-span-6 p-6 sm:p-7 flex flex-col justify-between gap-5">
+                        <div className="space-y-3">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
+                            <span className="font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100">
+                              {item.code}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span>{stage}</span>
+                          </div>
+
+                          <h4 className="text-lg sm:text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+                            {item.index}. {title}
+                          </h4>
+
+                          <p className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
+                            {summary}
+                          </p>
+
+                          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-black/8 dark:border-white/10 text-xs">
+                            {item.specs.slice(0, 2).map((spec) => (
+                              <div key={spec.labelEs}>
+                                <dt className="text-neutral-500 dark:text-neutral-400">
+                                  {isZh ? spec.labelZh : spec.labelEs}
+                                </dt>
+                                <dd className="font-medium text-neutral-900 dark:text-neutral-100 mt-0.5">
+                                  {isZh ? spec.valueZh : spec.valueEs}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
                         </div>
 
-                        <h3 className="text-lg sm:text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
-                          {item.index}. {title}
-                        </h3>
+                        <div className="flex items-center justify-between gap-3 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedImprovement(item)}
+                            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap shrink-0"
+                          >
+                            <span>{isZh ? '查看完整技术文档' : 'Ver ficha técnica'}</span>
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </button>
 
-                        <p className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
-                          {summary}
-                        </p>
-
-                        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-black/8 dark:border-white/10 text-xs">
-                          {item.specs.slice(0, 2).map((spec) => (
-                            <div key={spec.labelEs}>
-                              <dt className="text-neutral-500 dark:text-neutral-400">
-                                {isZh ? spec.labelZh : spec.labelEs}
-                              </dt>
-                              <dd className="font-medium text-neutral-900 dark:text-neutral-100 mt-0.5">
-                                {isZh ? spec.valueZh : spec.valueEs}
-                              </dd>
-                            </div>
-                          ))}
-                        </dl>
+                          <span className="text-xs text-neutral-500 dark:text-neutral-400 truncate">
+                            {isZh ? '专利申请前保密' : 'Confidencial · Pre-patente'}
+                          </span>
+                        </div>
                       </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
-                      <div className="flex items-center justify-between gap-3 pt-2">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedImprovement(item)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap shrink-0"
-                        >
-                          <span>{isZh ? '查看完整技术文档' : 'Ver ficha técnica'}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </button>
-
-                        <span className="text-xs text-neutral-500 dark:text-neutral-400 truncate">
-                          {isZh ? '专利申请前保密' : 'Confidencial · Pre-patente'}
-                        </span>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+          {/* Uploaded Confidential R&D Files for Selected Section */}
+          <div className="apple-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-black/8 dark:border-white/10">
+              <div>
+                <h3 className="text-sm font-semibold text-neutral-950 dark:text-white">
+                  {isZh
+                    ? `保密研发档案 · ${activeRdSection.name}`
+                    : `Archivos confidenciales I+D · ${activeRdSection.name}`}
+                </h3>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 font-mono tabular-nums">
+                  {activeRdSection.code} · {sectionDocs.length}{' '}
+                  {isZh ? '份文件' : sectionDocs.length === 1 ? 'archivo' : 'archivos'}
+                </p>
+              </div>
+              {selectedSection !== 'v2_0' && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedSection('v2_0')}
+                  className="text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white cursor-pointer"
+                >
+                  {isZh ? '查看 ID-01 (V2.0) →' : 'Ver ID-01 en V2.0 →'}
+                </button>
+              )}
             </div>
-          </section>
 
-          {/* Uploaded Vault Files */}
-          <div className="apple-card rounded-3xl p-5">
             {loading ? (
-              <div className="py-8 text-center text-xs text-neutral-600 dark:text-neutral-200">
+              <div className="py-8 text-center text-xs text-neutral-600 dark:text-neutral-300">
                 {t.loading}
               </div>
-            ) : docs.length === 0 ? (
-              <div className="py-8 text-center text-xs text-neutral-600 dark:text-neutral-200">
-                {t.vault.emptyFolder}
+            ) : sectionDocs.length === 0 ? (
+              <div className="py-8 text-center space-y-2">
+                <p className="text-xs font-medium text-neutral-700 dark:text-neutral-200">
+                  {selectedSection === 'ideas_hub'
+                    ? isZh
+                      ? '创意孵化中心已就绪 — 随时记录新功能构想、草图或未来业务原型'
+                      : 'Hub de Ideas preparado · Espacio abierto a futuras implementaciones, bocetos y conceptos pre-patente'
+                    : isZh
+                      ? `${activeRdSection.name} 研发区已就绪 — 待上传原型图纸与技术方案`
+                      : `Sección I+D ${activeRdSection.name} preparada · A falta de añadir documentos, bocetos o prototipos`}
+                </p>
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                  {isZh
+                    ? '所有上传文件默认仅所有者可见，可按单个文件授权。'
+                    : 'Cada archivo subido queda protegido bajo autorización selectiva individual desde Gestión de acceso I+D.'}
+                </p>
               </div>
             ) : (
               <div className="divide-y divide-black/6 dark:divide-white/8">
-                {docs.map((doc) => {
+                {sectionDocs.map((doc) => {
                   const ext = doc.file_extension.toLowerCase();
                   const isCad = isCad3DFile(ext);
                   const isPdf = ext === 'pdf';
@@ -243,7 +443,7 @@ export default function RdVaultPage() {
                           {lang === 'zh' && doc.title_zh ? doc.title_zh : doc.title}
                         </div>
                         <div
-                          className="text-xs text-neutral-600 dark:text-neutral-200 mt-0.5"
+                          className="text-xs text-neutral-600 dark:text-neutral-300 mt-0.5 font-mono tabular-nums"
                           suppressHydrationWarning
                         >
                           {doc.file_name} · {new Date(doc.created_at).toLocaleString()}
@@ -252,6 +452,7 @@ export default function RdVaultPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         {isCad && (
                           <button
+                            type="button"
                             onClick={() => handleOpen(doc, 'preview')}
                             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-600 text-white text-xs font-semibold cursor-pointer"
                           >
@@ -262,6 +463,7 @@ export default function RdVaultPage() {
                         {isPdf && (
                           <>
                             <button
+                              type="button"
                               onClick={() => handleOpen(doc, 'preview')}
                               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/6 dark:bg-white/10 text-xs font-medium cursor-pointer"
                             >
@@ -269,6 +471,7 @@ export default function RdVaultPage() {
                               <span>{t.vault.previewWatermarked}</span>
                             </button>
                             <button
+                              type="button"
                               onClick={() => handleOpen(doc, 'download')}
                               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/6 dark:bg-white/10 text-xs font-medium cursor-pointer"
                             >
@@ -279,6 +482,7 @@ export default function RdVaultPage() {
                         )}
                         {!isPdf && !isCad && (
                           <button
+                            type="button"
                             onClick={() => handleOpen(doc, 'download')}
                             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/6 dark:bg-white/10 text-xs font-medium cursor-pointer"
                           >
@@ -288,8 +492,9 @@ export default function RdVaultPage() {
                         )}
                         {isOwner && (
                           <button
+                            type="button"
                             onClick={() => setAccessDoc(doc)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-500/15 text-purple-400 text-xs font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 text-xs font-semibold cursor-pointer"
                           >
                             <Shield className="w-3.5 h-3.5" />
                             <span>{t.vault.manageRdAccess}</span>
@@ -318,7 +523,9 @@ export default function RdVaultPage() {
         <DocumentUploadModal
           module="rd"
           subsection="future_rd"
-          accept=".pdf,.step,.stp,.stl,.iges,.igs,.sldprt,.sldasm,.zip,.docx"
+          defaultDescription={makeProductTag(selectedSection)}
+          sectionLabel={`${activeRdSection.code} · ${activeRdSection.name}`}
+          accept=".pdf,.step,.stp,.stl,.iges,.igs,.sldprt,.sldasm,.dxf,.zip,.docx"
           onClose={() => setShowUpload(false)}
           onUploaded={loadRdDocs}
         />

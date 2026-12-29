@@ -3,14 +3,25 @@ export type LangCode = 'es' | 'en' | 'zh';
 export type TtsVoice = 'Kore' | 'Zephyr';
 export type ChatChannelSlug = 'negociacion' | 'legal' | 'ingenieria';
 export type VaultModule = 'negotiation' | 'legal' | 'engineering' | 'rd';
+export type EngineeringSubsection =
+  | 'v1_0'
+  | 'v2_0'
+  | 'titanium_series'
+  | 'peripherals'
+  | 'pick_tea'
+  | 'stone'
+  | 'island'
+  | 'full_kitchen'
+  | 'caravan_yacht'
+  | 'bath'
+  | 'full_bath';
+
 export type VaultSubsection =
   | 'drafts'
   | 'signed_contract'
   | 'nnn_agreements'
   | 'ip_patents'
-  | 'v1_0'
-  | 'v2_0'
-  | 'titanium_series'
+  | EngineeringSubsection
   | 'future_rd';
 
 export type TranslationStatus = 'pending' | 'processing' | 'completed' | 'failed';

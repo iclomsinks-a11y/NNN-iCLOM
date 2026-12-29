@@ -1,3 +1,5 @@
+import type { RdProductSectionId } from '@/data/vaultProductSections';
+
 export interface RdImprovementSpec {
   labelEs: string;
   labelZh: string;
@@ -14,6 +16,7 @@ export interface RdImprovementHighlight {
 
 export interface RdImprovement {
   id: string;
+  productSection: RdProductSectionId;
   index: string;
   code: string;
   titleEs: string;
@@ -36,6 +39,7 @@ export interface RdImprovement {
 export const RD_IMPROVEMENTS: RdImprovement[] = [
   {
     id: 'internal-drive-motor',
+    productSection: 'v2_0',
     index: '01',
     code: 'ID-01',
     titleEs: 'Motor de apertura y cierre interno',
