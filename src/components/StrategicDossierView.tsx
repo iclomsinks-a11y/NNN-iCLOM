@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Image, { type StaticImageData } from 'next/image';
 import { Maximize2, Minimize2, Printer, Lock } from 'lucide-react';
 import puertaAbiertaImg from '@/assets/dossier/iclom_puerta_abierta.jpg';
-import corteMotorImg from '@/assets/dossier/iclom_corte_motor_puerta.jpg';
+import corteMotorImg from '@/assets/dossier/iclom_corte_motor_puerta.png';
 import inclinometroGt2Img from '@/assets/dossier/iclom_inclinometro_gt2.jpg';
 import islaCerradoImg from '@/assets/dossier/iclom_isla_cerrado.jpg';
 
@@ -310,7 +310,7 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                   marcas <strong>iCLOM</strong>, <strong>iCLOM Kitchen</strong>,{' '}
                   <strong>iCLOM Bath</strong>, <strong>iCLOM Caravan</strong>,{' '}
                   <strong>iCLOM Yacht</strong>, <strong>iCLOM Stone</strong>,{' '}
-                  <strong>iCLOM Periferics</strong> e <strong>iCLOM Living</strong> ante la CNIPA en
+                  <strong>iCLOM Peripherals</strong> e <strong>iCLOM Living</strong> ante la CNIPA en
                   las clases estratégicas (<strong>Clases 11, 20, 19, 37 y 42</strong>), prohibiendo
                   cualquier registro paralelo por parte de Carl o sus filiales.
                 </p>
@@ -366,7 +366,7 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                     Registro de nueva <strong>patente o modelo de utilidad</strong>; (2) lanzamiento
                     de nuevas versiones/líneas en trámite o desarrollo (<strong>iCLOM Bath</strong>,{' '}
                     <strong>iCLOM Caravan</strong>, <strong>iCLOM Yacht</strong>,{' '}
-                    <strong>iCLOM Stone</strong>, <strong>iCLOM Periferics</strong> —equipo de
+                    <strong>iCLOM Stone</strong>, <strong>iCLOM Peripherals</strong> —equipo de
                     ósmosis externo preparado con salidas eléctrica e hidráulica para recibir el
                     módulo extra enchufable calentador de agua caliente para infusiones, más
                     depósito de gel lavavajillas con bomba de impulsión, sin luz UVC desinfectante
@@ -456,9 +456,10 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
               </h3>
             </div>
             <p className="text-sm leading-7 text-neutral-700 dark:text-neutral-300">
-              Para que Carl amortice moldes y líneas CNC con volumen global desde el inicio, su
-              fábrica actuará como <strong>fabricante OEM preferente</strong> para abastecer las
-              ventas del titular fuera de China (incluyendo EE. UU. y Europa), mediante un{' '}
+              Para que Carl amortice líneas CNC y moldes (exclusivamente para piezas no visibles) con
+              volumen global desde el inicio, su fábrica actuará como{' '}
+              <strong>fabricante OEM preferente</strong> para abastecer las ventas del titular fuera
+              de China (incluyendo EE. UU. y Europa), mediante un{' '}
               <strong>Anexo OEM independiente</strong> de{' '}
               <strong>3 años prorrogables (2–3 años)</strong> sujeto a:
             </p>
@@ -477,8 +478,8 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
               <li>
                 <strong>Precio pactado y cláusula de escape (<em>dual-sourcing</em>):</strong>{' '}
                 Suministro a coste real verificado o <em>cost-plus</em> acotado. Si la fábrica
-                incumple calidad, plazos o precio competitivo (o en la línea{' '}
-                <em>Titanium Series</em>), el titular queda libre para fabricar en Europa o con un
+                incumple calidad, plazos o precio competitivo (en cualquier línea de producción
+                previamente autorizada), el titular queda libre para fabricar en Europa o con un
                 segundo proveedor sin penalización.
               </li>
               <li>
@@ -516,9 +517,10 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
             <ul className="space-y-2 text-sm text-neutral-700 dark:text-neutral-300 list-disc pl-5">
               <li>
                 <strong>Piezas visibles (aunque sean mínimamente visibles al manejar el producto):</strong>{' '}
-                deben fabricarse exclusivamente en <strong>acero inoxidable 304</strong> (uso
+                en estándar lujo deben fabricarse en <strong>acero inoxidable 304</strong> (uso
                 doméstico), <strong>acero inoxidable 316</strong> (uso náutico, hoteles y estancias
-                profesionales) o <strong>titanio Grado 5</strong> (pedidos de <em>iCLOM Titanium</em>).
+                profesionales) o <strong>titanio Grado 5</strong> (pedidos de <em>iCLOM Titanium</em>),{' '}
+                <strong>sin uso de moldes</strong> (mecanizado CNC de precisión).
               </li>
               <li>
                 <strong>Excepciones permitidas y prohibiciones expresas:</strong> únicamente se
@@ -536,7 +538,8 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
               <li>
                 <strong>Piezas no visibles:</strong> deben ser siempre de{' '}
                 <strong>material no corrosivo</strong>, preferentemente{' '}
-                <strong>acero inoxidable 304</strong>.
+                <strong>acero inoxidable 304</strong>; únicamente se permite la fabricación con{' '}
+                <strong>moldes</strong> para piezas no visibles.
               </li>
             </ul>
 
@@ -548,9 +551,10 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
             />
 
             <p className="text-sm leading-7 text-neutral-700 dark:text-neutral-300">
-              Si Carl incumple estos estándares para fabricar una versión más económica, se activa
-              automáticamente el recargo sobre el <strong>PVP en China</strong>, permaneciendo
-              inalterable el canon de entrada de 500.000 €:
+              <strong>No nos oponemos</strong> a que Carl fabrique una versión más económica (gama
+              baja) rebajando estos estándares de lujo, pero dicha rebaja{' '}
+              <strong>penaliza automáticamente el royalty subiéndolo del 10 % al 15 % sobre el PVP en China</strong>,
+              permaneciendo inalterable el canon de entrada de 500.000 €:
             </p>
 
             <div className="overflow-x-auto">
@@ -786,7 +790,7 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
               <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-white/[0.04] border border-black/8 dark:border-white/10 space-y-2">
                 <h4 className="text-sm font-semibold text-neutral-950 dark:text-white">
-                  iCLOM Periferics — Módulos Auxiliares Externos Bajo Encimera (V2.0 y Titanium Series)
+                  iCLOM Peripherals — Módulos Auxiliares Externos Bajo Encimera (V2.0 y Titanium Series)
                 </h4>
                 <ul className="space-y-1.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 list-disc pl-5">
                   <li>
@@ -815,7 +819,7 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                   <li>
                     <strong>Delimitación frente al núcleo iCLOM:</strong> la{' '}
                     <strong>luz desinfectante UVC</strong> (con cristal de cuarzo obligatorio) queda
-                    excluida de <em>iCLOM Periferics</em> al ir integrada físicamente de serie dentro
+                    excluida de <em>iCLOM Peripherals</em> al ir integrada físicamente de serie dentro
                     del cuerpo de <strong>iCLOM</strong>.
                   </li>
                 </ul>
@@ -1030,7 +1034,7 @@ export function StrategicDossierView({ viewerName, viewerEmail }: Props) {
                   e <strong>iCLOM Yacht</strong> (náutica de lujo).
                 </li>
                 <li>
-                  <strong>Ecosistema <em>iCLOM Periferics</em>:</strong> equipos de{' '}
+                  <strong>Ecosistema <em>iCLOM Peripherals</em>:</strong> equipos de{' '}
                   <strong>ósmosis externos</strong> (pre-equipados con salidas eléctrica e hidráulica
                   para el extra de agua caliente) combinados con{' '}
                   <strong>alojamiento para gel lavavajillas con bomba integrada</strong> bajo
