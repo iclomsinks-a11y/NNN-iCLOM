@@ -33,6 +33,7 @@ interface TreeLeaf {
 interface TreeBranch {
   id: string;
   title: string;
+  desc?: string;
   rimClass: string;
   iconClass: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -73,6 +74,7 @@ export function VaultSchemaModal({ role, hasRdAccess, onClose }: VaultSchemaModa
     {
       id: 'chat',
       title: 'Chat Multilingüe',
+      desc: 'Canales de negociación, legal e ingeniería en tiempo real.',
       rimClass: 'vault-rim-sky',
       iconClass: 'text-sky-600 dark:text-sky-300',
       icon: MessageSquare,
@@ -86,6 +88,7 @@ export function VaultSchemaModal({ role, hasRdAccess, onClose }: VaultSchemaModa
     {
       id: 'board',
       title: 'Tablero de Términos',
+      desc: 'Cláusulas bilaterales con sello SHA-256.',
       rimClass: 'vault-rim-green',
       iconClass: 'text-emerald-600 dark:text-emerald-300',
       icon: ClipboardCheck,
@@ -100,6 +103,7 @@ export function VaultSchemaModal({ role, hasRdAccess, onClose }: VaultSchemaModa
     {
       id: 'negotiation',
       title: 'Negociación y Contrato',
+      desc: 'Borradores, contrato dual ES/ZH y Dossier v2.1.',
       rimClass: 'vault-rim-gold-glow',
       iconClass: 'text-[#9E7823] dark:text-[#E8C674]',
       icon: FileText,
@@ -120,6 +124,7 @@ export function VaultSchemaModal({ role, hasRdAccess, onClose }: VaultSchemaModa
     {
       id: 'legal',
       title: 'Legal y Propiedad Industrial',
+      desc: 'Patentes, marcas y acuerdos NNN firmados por producto.',
       rimClass: 'vault-rim-white',
       iconClass: 'text-neutral-900 dark:text-white',
       icon: Scale,
@@ -133,6 +138,7 @@ export function VaultSchemaModal({ role, hasRdAccess, onClose }: VaultSchemaModa
     {
       id: 'engineering',
       title: 'Producto (Ingeniería)',
+      desc: 'CAD 3D y planos desde V1.0 hasta Full Bath.',
       rimClass: 'vault-rim-silver',
       iconClass: 'text-slate-600 dark:text-slate-300',
       icon: Wrench,
@@ -142,6 +148,7 @@ export function VaultSchemaModal({ role, hasRdAccess, onClose }: VaultSchemaModa
     {
       id: 'rd',
       title: 'I+D (Futuro)',
+      desc: 'Innovación pre-patente y Hub de Ideas.',
       rimClass: 'vault-rim-purple-glow',
       iconClass: 'text-purple-600 dark:text-purple-300',
       icon: Sparkles,
@@ -180,7 +187,7 @@ export function VaultSchemaModal({ role, hasRdAccess, onClose }: VaultSchemaModa
                 id="vault-schema-title"
                 className="text-base font-semibold tracking-tight text-neutral-950 dark:text-white truncate"
               >
-                Esquema General · NNNiCLOM
+                MAPA GENERAL · NNNiCLOM
               </h2>
               <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate">
                 Vista visual de todas las ramas desplegadas (solo consulta)
@@ -208,11 +215,18 @@ export function VaultSchemaModal({ role, hasRdAccess, onClose }: VaultSchemaModa
                   key={branch.id}
                   className={`apple-card ${branch.rimClass} rounded-2xl p-4 space-y-3 cursor-default`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <Icon className={`w-4 h-4 shrink-0 ${branch.iconClass}`} />
-                    <h3 className="text-sm font-semibold tracking-tight text-neutral-950 dark:text-white">
-                      {branch.title}
-                    </h3>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2.5">
+                      <Icon className={`w-4 h-4 shrink-0 ${branch.iconClass}`} />
+                      <h3 className="text-sm font-semibold tracking-tight text-neutral-950 dark:text-white">
+                        {branch.title}
+                      </h3>
+                    </div>
+                    {branch.desc && (
+                      <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed pl-6">
+                        {branch.desc}
+                      </p>
+                    )}
                   </div>
 
                   <ul className="pl-2 ml-2 border-l border-black/12 dark:border-white/15 space-y-1">

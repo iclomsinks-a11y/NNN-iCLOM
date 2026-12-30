@@ -5,6 +5,7 @@ import { ThemeProvider } from '@/contexts/ThemeContext';
 import { I18nProvider } from '@/contexts/I18nContext';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
+import { ChunkErrorRecovery } from '@/components/ChunkErrorRecovery';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider>
           <I18nProvider>
             <AuthProvider>
+              <ChunkErrorRecovery />
               <ServiceWorkerRegister />
               {children}
             </AuthProvider>

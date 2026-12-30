@@ -12,13 +12,16 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.49.4",
     "@types/three": "^0.187.0",
+    "@types/topojson-client": "^3.1.5",
     "lucide-react": "^0.487.0",
     "next": "^15.3.1",
     "pdfjs-dist": "^5.2.133",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "three": "^0.187.0",
-    "tus-js-client": "^4.3.1"
+    "topojson-client": "^3.1.0",
+    "tus-js-client": "^4.3.1",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
