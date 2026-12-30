@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { MfaEnrollmentModal } from '@/components/MfaEnrollmentModal';
-import { useAuth } from '@/contexts/AuthContext';
+import { DEV_BYPASS_AUTH, useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { callEdgeFunction, getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 import type {
@@ -81,7 +81,16 @@ export default function AdminPage() {
   const canInvite = profile?.role === 'owner' || profile?.role === 'partner';
 
   const loadAdminData = useCallback(async () => {
-    if (!profile || !canInvite || !isSupabaseConfigured) return;
+    if (!profile || !canInvite) return;
+    if (!isSupabaseConfigured || DEV_BYPASS_AUTH) {
+      try {
+        const raw = localStorage.getItem('iclom_local_invitations_v1');
+        if (raw) {
+          setInvitations(JSON.parse(raw) as Invitation[]);
+        }
+      } catch {}
+      return;
+    }
     const supabase = getSupabaseClient();
     const [uRes, iRes, pRes, cRes, cmRes, lRes] = await Promise.all([
       supabase.from('profiles').select('*').order('created_at', { ascending: true }),
@@ -116,6 +125,39 @@ export default function AdminPage() {
     setFeedback(null);
     setError(null);
     try {
+      if (!isSupabaseConfigured || DEV_BYPASS_AUTH) {
+        const email = invEmail.trim().toLowerCase();
+        const token = `local-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
+        const localInv = {
+          id: token,
+          email,
+          full_name: invName.trim(),
+          company: invCompany.trim(),
+          role: invRole,
+          default_folders: invFolders,
+          invited_by: profile?.id ?? null,
+          token,
+          status: 'pending',
+          expires_at: expiresAt,
+          created_at: new Date().toISOString(),
+        } as unknown as Invitation;
+
+        const next = [localInv, ...invitations];
+        setInvitations(next);
+        try {
+          localStorage.setItem('iclom_local_invitations_v1', JSON.stringify(next));
+        } catch {}
+
+        const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3001';
+        const inviteUrl = `${origin}/login?invite=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
+        setFeedback(`Invitación local creada (TTL 48h). Enlace de prueba: ${inviteUrl}`);
+        setInvEmail('');
+        setInvName('');
+        setInvCompany('');
+        return;
+      }
+
       const res = await callEdgeFunction<{
         ok: boolean;
         invite_url: string;

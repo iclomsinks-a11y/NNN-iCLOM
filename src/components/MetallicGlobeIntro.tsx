@@ -548,6 +548,9 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     const oceanGeo = new THREE.SphereGeometry(GLOBE_RADIUS, segW, segH);
     const oceanMat = new THREE.MeshBasicMaterial({
       color: 0x000000,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
     });
     const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
     oceanMesh.renderOrder = 0;
@@ -570,8 +573,9 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
       emissiveIntensity: 1.15,
       envMapIntensity: 1.75,
       transparent: true,
+      opacity: 0.9,
       depthWrite: false,
-      side: THREE.FrontSide,
+      side: THREE.DoubleSide,
     });
     const landMesh = new THREE.Mesh(landGeo, landMat);
     landMesh.renderOrder = 1;
@@ -634,13 +638,13 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     // High-contrast concentric radio-wave emitters tangent to Málaga & Dazhou
     const malagaWaves = createRadioWaveGroup(
       latLonToVec3(MALAGA_LAT, MALAGA_LON, GLOBE_RADIUS * 1.01),
-      0xfff6dc
+      0x40f8f0
     );
     spinPivot.add(malagaWaves.group);
 
     const sichuanWaves = createRadioWaveGroup(
       latLonToVec3(SICHUAN_LAT, SICHUAN_LON, GLOBE_RADIUS * 1.01),
-      0xfff6dc
+      0x44ff88
     );
     spinPivot.add(sichuanWaves.group);
 
@@ -662,21 +666,33 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     // Part 5: High-Contrast Twin Luminous W <-> E Eurasian Rays:
     // Ray 1 (Incoming): originates in Dazhou, Sichuan and arrives at Málaga FROM THE EAST (E) right as Málaga hits dead center.
     const incomingCurve = buildEurasianArcCurve(true, 0.22, 7.0, 120);
-    const incomingGeo = new THREE.TubeGeometry(incomingCurve, 120, 0.0075, 8, false);
+    const incomingGeo = new THREE.TubeGeometry(incomingCurve, 120, 0.0045, 8, false);
     const incomingTotalIndices = incomingGeo.index ? incomingGeo.index.count : 0;
     incomingGeo.setDrawRange(0, 0);
 
     const incomingMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      emissive: new THREE.Color(0xaad4ff),
-      emissiveIntensity: 1.85,
-      metalness: 0.85,
-      roughness: 0.14,
+      color: 0xfff6cc,
+      emissive: new THREE.Color(0xff2a2a),
+      emissiveIntensity: 2.6,
+      metalness: 0.15,
+      roughness: 0.2,
       transparent: true,
       opacity: 0.98,
     });
     const incomingMesh = new THREE.Mesh(incomingGeo, incomingMat);
     spinPivot.add(incomingMesh);
+
+    const incomingGlowGeo = new THREE.TubeGeometry(incomingCurve, 120, 0.009, 8, false);
+    incomingGlowGeo.setDrawRange(0, 0);
+    const incomingGlowMat = new THREE.MeshBasicMaterial({
+      color: 0xff2222,
+      transparent: true,
+      opacity: 0.42,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const incomingGlowMesh = new THREE.Mesh(incomingGlowGeo, incomingGlowMat);
+    spinPivot.add(incomingGlowMesh);
 
     // Ray 2 (Outgoing): launches from Málaga eastward (W -> E) to Dazhou, Sichuan (Huider Automation) 1/8 turn after center.
     const outgoingCurve = buildEurasianArcCurve(false, 0.26, -4.5, 120);
@@ -685,14 +701,26 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     outgoingGeo.setDrawRange(0, 0);
 
     const outgoingMat = new THREE.MeshStandardMaterial({
-      color: 0xfff4cc,
-      emissive: new THREE.Color(0xffca52),
-      emissiveIntensity: 2.05,
-      metalness: 0.92,
-      roughness: 0.12,
+      color: 0xffffff,
+      emissive: new THREE.Color(0x22ff66),
+      emissiveIntensity: 2.6,
+      metalness: 0.15,
+      roughness: 0.2,
     });
     const outgoingMesh = new THREE.Mesh(outgoingGeo, outgoingMat);
     spinPivot.add(outgoingMesh);
+
+    const outgoingGlowGeo = new THREE.TubeGeometry(outgoingCurve, 120, 0.025, 8, false);
+    outgoingGlowGeo.setDrawRange(0, 0);
+    const outgoingGlowMat = new THREE.MeshBasicMaterial({
+      color: 0x1aff66,
+      transparent: true,
+      opacity: 0.42,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const outgoingGlowMesh = new THREE.Mesh(outgoingGlowGeo, outgoingGlowMat);
+    spinPivot.add(outgoingGlowMesh);
 
     // Constant 24 seconds per full revolution (360° / 24s = 15.0°/s, W -> E viewpoint sweep):
     // 1/8 revolution = 45° = exact 3000ms!
@@ -710,17 +738,16 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     const OMEGA_RAD_PER_MS = (2 * Math.PI) / REV_MS; // 15.0°/s
 
     const GLOBE_FADE_END_MS = 4600; // 4.0s start + 0.6s (x2) fade-in
-    const INITIAL_OFFSET_DEG = 43; // Exact optical center of the right half of the globe at full fade-in (cos(36.7°)*sin(43°) ≈ 0.55R)
+    const INITIAL_OFFSET_DEG = -MALAGA_LON; // 4.42° -> Greenwich meridian (0°) dead-center when globe appears
     const MALAGA_CENTER_MS = GLOBE_FADE_END_MS + (INITIAL_OFFSET_DEG / 360) * REV_MS; // ~7466.7ms (Málaga dead-center)
     const WAVES_START_MS = MALAGA_CENTER_MS - 680; // ~6787ms (waves + MÁLAGA emit first as Spain nears center)
-    const INCOMING_START_MS = WAVES_START_MS + 180; // ~6967ms
-    const INCOMING_DURATION_MS = MALAGA_CENTER_MS - INCOMING_START_MS; // ~500ms -> arrives at exact center!
+    const INCOMING_START_MS = WAVES_START_MS + 680; // +0.5s delayed incoming ray from East to Málaga
     const OUTGOING_START_MS = MALAGA_CENTER_MS + REV_MS / 8; // ~10466.7ms (+1/8 turn = 3000ms past center)
-
     const spanDeg = SICHUAN_LON - MALAGA_LON; // 112.07° East
     const SICHUAN_CENTER_MS = MALAGA_CENTER_MS + (spanDeg / 360) * REV_MS; // ~14938ms (Dazhou dead-center)
     const DAZHOU_ARRIVAL_MS = SICHUAN_CENTER_MS - 140; // Ray arrives cleanly as Dazhou centers
     const OUTGOING_DURATION_MS = DAZHOU_ARRIVAL_MS - OUTGOING_START_MS; // ~4331ms
+    const INCOMING_DURATION_MS = OUTGOING_DURATION_MS; // Misma velocidad que la línea Málaga -> Dazhou
     const TOTAL_MS = Math.round(SICHUAN_CENTER_MS + 1500); // Hold Dazhou waves + "DAZHOU" label ~1.5s
 
     const malagaCenterRotY = -Math.PI / 2 - degToRad(MALAGA_LON);
@@ -831,6 +858,7 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
         const startIdx = Math.floor(incomingTotalIndices * startFrac);
         const count = Math.max(0, Math.floor(incomingTotalIndices * (endFrac - startFrac)));
         incomingGeo.setDrawRange(startIdx, count);
+        incomingGlowGeo.setDrawRange(startIdx, count);
       }
       incomingMat.opacity = elapsed > OUTGOING_START_MS ? 0.56 : 0.98;
 
@@ -843,16 +871,19 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
       if (outgoingTotalIndices > 0) {
         const rayProgress = easeInOutCubic(outRaw);
         outgoingGeo.setDrawRange(0, Math.floor(outgoingTotalIndices * rayProgress));
+        outgoingGlowGeo.setDrawRange(0, Math.floor(outgoingTotalIndices * rayProgress));
       }
 
-      // 4. WHEN RAY ARRIVES AT DAZHOU: emit high-contrast radio waves + fade in "DAZHOU" tightly underneath
-      const sichuanEnvelope = THREE.MathUtils.clamp((elapsed - DAZHOU_ARRIVAL_MS) / 280, 0, 1);
+      // 4. DAZHOU RADIO WAVES: emit red from INCOMING_START_MS, shift to white/green glow on DAZHOU_ARRIVAL_MS
+      const sichuanEnvelope = THREE.MathUtils.clamp((elapsed - INCOMING_START_MS) / 280, 0, 1);
+      const isDazhouArrival = elapsed >= DAZHOU_ARRIVAL_MS;
       for (const r of sichuanWaves.rings) {
-        const cycle = ((Math.max(0, elapsed - DAZHOU_ARRIVAL_MS) / 920) + r.phase) % 1;
+        const cycle = ((Math.max(0, elapsed - INCOMING_START_MS) / 920) + r.phase) % 1;
         r.mesh.scale.setScalar(0.35 + cycle * 4.6);
+        r.mat.color.setHex(isDazhouArrival ? 0x44ff88 : 0xff2a2a);
         r.mat.opacity = Math.sin(cycle * Math.PI) * 0.94 * sichuanEnvelope;
       }
-      dazhouLabel.material.opacity = sichuanEnvelope;
+      dazhouLabel.material.opacity = THREE.MathUtils.clamp((elapsed - DAZHOU_ARRIVAL_MS) / 280, 0, 1);
 
       renderer.render(scene, camera);
 
