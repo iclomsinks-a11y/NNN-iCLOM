@@ -144,6 +144,18 @@ export default function EngineeringVaultPage() {
   );
 
   useEffect(() => {
+    const applyHash = () => {
+      const hash = window.location.hash.replace(/^#/, '') as EngineeringSubsection;
+      if (ENGINEERING_SECTIONS.some((s) => s.id === hash)) {
+        setTab(hash);
+      }
+    };
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, []);
+
+  useEffect(() => {
     loadSectionCounts();
   }, [loadSectionCounts]);
 
@@ -302,7 +314,11 @@ export default function EngineeringVaultPage() {
           />
 
           {/* Selected Product Engineering Architecture Overview */}
-          <article className="apple-card rounded-3xl overflow-hidden">
+          <article
+            className={`apple-card ${
+              tab === 'stone' ? 'vault-rim-gold-glow' : 'vault-rim-silver'
+            } rounded-3xl overflow-hidden transition-all`}
+          >
             <div
               className={
                 activeSection.image
@@ -405,7 +421,11 @@ export default function EngineeringVaultPage() {
           </article>
 
           {/* Documents Vault for Active Product Section */}
-          <div className="apple-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <div
+            className={`apple-card ${
+              tab === 'stone' ? 'vault-rim-gold' : 'vault-rim-silver'
+            } rounded-3xl p-5 sm:p-6 space-y-4 transition-all`}
+          >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-black/8 dark:border-white/10">
               <div>
                 <div className="flex items-center gap-2 text-sm font-semibold text-neutral-950 dark:text-white">

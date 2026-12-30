@@ -6,6 +6,7 @@ import {
   ArrowRight,
   ClipboardCheck,
   FileText,
+  GitBranch,
   MessageSquare,
   Scale,
   ShieldCheck,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { NdaGateBanner } from '@/components/NdaGateBanner';
+import { VaultSchemaModal } from '@/components/VaultSchemaModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
@@ -23,6 +25,7 @@ export default function DashboardPage() {
   const { profile, hasRdAccess } = useAuth();
   const { lang, t } = useI18n();
   const [agreements, setAgreements] = useState<PinnedAgreement[]>([]);
+  const [showSchema, setShowSchema] = useState(false);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
@@ -49,6 +52,8 @@ export default function DashboardPage() {
       title: t.nav.chat,
       desc: t.chat.subtitle,
       icon: MessageSquare,
+      rimClass: 'vault-rim-sky',
+      iconClass: 'text-sky-600 dark:text-sky-300',
       visible: true,
     },
     {
@@ -56,6 +61,8 @@ export default function DashboardPage() {
       title: 'Tablero de Términos',
       desc: 'Matriz de cláusulas (Patente, Royalties, Salario, Territorialidad) con sello SHA-256 bilateral.',
       icon: ClipboardCheck,
+      rimClass: 'vault-rim-green',
+      iconClass: 'text-emerald-600 dark:text-emerald-300',
       visible: true,
     },
     {
@@ -63,6 +70,8 @@ export default function DashboardPage() {
       title: t.vault.negotiation.title,
       desc: t.vault.negotiation.desc,
       icon: FileText,
+      rimClass: 'vault-rim-gold-glow',
+      iconClass: 'text-[#9E7823] dark:text-[#E8C674]',
       visible: true,
     },
     {
@@ -70,6 +79,8 @@ export default function DashboardPage() {
       title: t.vault.legal.title,
       desc: t.vault.legal.desc,
       icon: Scale,
+      rimClass: 'vault-rim-white',
+      iconClass: 'text-neutral-900 dark:text-white',
       visible: true,
     },
     {
@@ -77,6 +88,8 @@ export default function DashboardPage() {
       title: t.vault.engineering.title,
       desc: t.vault.engineering.desc,
       icon: Wrench,
+      rimClass: 'vault-rim-silver',
+      iconClass: 'text-slate-600 dark:text-slate-300',
       visible: true,
     },
     {
@@ -84,6 +97,8 @@ export default function DashboardPage() {
       title: t.vault.rd.title,
       desc: t.vault.rd.desc,
       icon: Sparkles,
+      rimClass: 'vault-rim-purple-glow',
+      iconClass: 'text-purple-600 dark:text-purple-300',
       visible: hasRdAccess,
     },
   ].filter((m) => m.visible);
@@ -92,16 +107,27 @@ export default function DashboardPage() {
     <AppShell>
       {!ndaSigned && <NdaGateBanner />}
 
-      <section className="mb-8">
-        <div className="text-xs uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-200 font-semibold">
-          {t.dashboard.welcome}, {profile.full_name}
+      <section className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div className="text-xs uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-200 font-semibold">
+            {t.dashboard.welcome}, {profile.full_name}
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">
+            {t.dashboard.executiveTitle}
+          </h1>
+          <p className="text-sm text-neutral-600 dark:text-neutral-200 mt-1.5 max-w-2xl">
+            {t.dashboard.executiveDesc}
+          </p>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">
-          {t.dashboard.executiveTitle}
-        </h1>
-        <p className="text-sm text-neutral-600 dark:text-neutral-200 mt-1.5 max-w-2xl">
-          {t.dashboard.executiveDesc}
-        </p>
+
+        <button
+          type="button"
+          onClick={() => setShowSchema(true)}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer self-start sm:self-end whitespace-nowrap shrink-0"
+        >
+          <GitBranch className="w-4 h-4" />
+          <span>Esquema</span>
+        </button>
       </section>
 
       {/* Status strip */}
@@ -133,11 +159,11 @@ export default function DashboardPage() {
               <Link
                 key={mod.href}
                 href={mod.href}
-                className="apple-card rounded-3xl p-6 group hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between"
+                className={`apple-card ${mod.rimClass} rounded-3xl p-6 group hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between`}
               >
                 <div>
                   <div className="w-10 h-10 rounded-2xl bg-black/6 dark:bg-white/10 flex items-center justify-center mb-4">
-                    <Icon className="w-5 h-5" />
+                    <Icon className={`w-5 h-5 ${mod.iconClass}`} />
                   </div>
                   <h3 className="text-base font-semibold tracking-tight">{mod.title}</h3>
                   <p className="text-xs text-neutral-600 dark:text-neutral-200 mt-1.5 leading-relaxed">
@@ -188,6 +214,13 @@ export default function DashboardPage() {
           )}
         </div>
       </section>
+      {showSchema && (
+        <VaultSchemaModal
+          role={profile.role}
+          hasRdAccess={hasRdAccess}
+          onClose={() => setShowSchema(false)}
+        />
+      )}
     </AppShell>
   );
 }

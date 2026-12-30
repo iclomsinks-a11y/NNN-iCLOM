@@ -111,6 +111,18 @@ export default function LegalVaultPage() {
   }, [profile, isOwner]);
 
   useEffect(() => {
+    const applyHash = () => {
+      const hash = window.location.hash.replace(/^#/, '') as LegalProductSectionId;
+      if (LEGAL_SELECTOR_ITEMS.some((s) => s.id === hash)) {
+        setSelectedProduct(hash);
+      }
+    };
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, []);
+
+  useEffect(() => {
     if (profile) loadLegalData();
   }, [profile, loadLegalData]);
 
@@ -281,7 +293,11 @@ export default function LegalVaultPage() {
         />
 
         {/* Selected Product Legal & IP Scope Card */}
-        <article className="apple-card rounded-3xl p-6 sm:p-7 space-y-5">
+        <article
+          className={`apple-card ${
+            selectedProduct === 'stone' ? 'vault-rim-gold-glow' : 'vault-rim-white'
+          } rounded-3xl p-6 sm:p-7 space-y-5 transition-all`}
+        >
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
               <span className="font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100">
@@ -342,7 +358,11 @@ export default function LegalVaultPage() {
         {/* Dual Legal Trays for Active Product: 1. Patents & IP | 2. Signed Agreements & NNN */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Tray 1: Propiedad Industrial y Patentes */}
-          <section className="apple-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <section
+            className={`apple-card ${
+              selectedProduct === 'stone' ? 'vault-rim-gold' : 'vault-rim-white'
+            } rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all`}
+          >
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-black/8 dark:border-white/10">
                 <div>
@@ -392,7 +412,11 @@ export default function LegalVaultPage() {
           </section>
 
           {/* Tray 2: Acuerdos NNN y Acuerdos Firmados */}
-          <section className="apple-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <section
+            className={`apple-card ${
+              selectedProduct === 'stone' ? 'vault-rim-gold' : 'vault-rim-white'
+            } rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all`}
+          >
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-black/8 dark:border-white/10">
                 <div>

@@ -87,6 +87,18 @@ export default function RdVaultPage() {
   }, [profile, hasRdAccess]);
 
   useEffect(() => {
+    const applyHash = () => {
+      const hash = window.location.hash.replace(/^#/, '') as RdProductSectionId;
+      if (RD_SELECTOR_ITEMS.some((s) => s.id === hash)) {
+        setSelectedSection(hash);
+      }
+    };
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, []);
+
+  useEffect(() => {
     loadRdDocs();
   }, [loadRdDocs]);
 
@@ -200,7 +212,15 @@ export default function RdVaultPage() {
           />
 
           {/* Selected R&D Section Explanation & Focus Card */}
-          <article className="apple-card rounded-3xl p-6 sm:p-7 space-y-5">
+          <article
+            className={`apple-card ${
+              selectedSection === 'stone'
+                ? 'vault-rim-gold-glow'
+                : selectedSection === 'ideas_hub'
+                  ? 'vault-rim-purple-glow'
+                  : 'vault-rim-purple'
+            } rounded-3xl p-6 sm:p-7 space-y-5 transition-all`}
+          >
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="space-y-2 max-w-3xl">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
@@ -382,7 +402,11 @@ export default function RdVaultPage() {
           )}
 
           {/* Uploaded Confidential R&D Files for Selected Section */}
-          <div className="apple-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <div
+            className={`apple-card ${
+              selectedSection === 'stone' ? 'vault-rim-gold' : 'vault-rim-purple'
+            } rounded-3xl p-5 sm:p-6 space-y-4 transition-all`}
+          >
             <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-black/8 dark:border-white/10">
               <div>
                 <h3 className="text-sm font-semibold text-neutral-950 dark:text-white">

@@ -145,7 +145,7 @@ export default function NegotiationVaultPage() {
 
         {/* Owner-Only Private Strategic Dossier */}
         {isOwner && (
-          <section className="apple-card rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <section className="apple-card vault-rim-gold-glow rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="space-y-1.5 min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
                 <span className="inline-flex items-center gap-1 font-semibold text-neutral-900 dark:text-neutral-100">
@@ -199,11 +199,11 @@ export default function NegotiationVaultPage() {
 
         {/* Document Groups */}
         {loading ? (
-          <div className="apple-card rounded-3xl p-8 text-center text-xs text-neutral-600 dark:text-neutral-200">
+          <div className="apple-card vault-rim-gold rounded-3xl p-8 text-center text-xs text-neutral-600 dark:text-neutral-200">
             {t.loading}
           </div>
         ) : groups.length === 0 ? (
-          <div className="apple-card rounded-3xl p-10 text-center text-xs text-neutral-600 dark:text-neutral-200">
+          <div className="apple-card vault-rim-gold rounded-3xl p-10 text-center text-xs text-neutral-600 dark:text-neutral-200">
             {t.vault.emptyFolder}
           </div>
         ) : (
@@ -214,7 +214,7 @@ export default function NegotiationVaultPage() {
               const showHist = Boolean(expandedGroups[latest.version_group_id]);
 
               return (
-                <div key={latest.version_group_id} className="apple-card rounded-3xl p-5 space-y-3">
+                <div key={latest.version_group_id} className="apple-card vault-rim-gold rounded-3xl p-5 space-y-3">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-start gap-3.5 min-w-0">
                       <div className="w-10 h-10 rounded-2xl bg-black/6 dark:bg-white/10 flex items-center justify-center shrink-0">
