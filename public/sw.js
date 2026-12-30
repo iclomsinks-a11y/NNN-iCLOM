@@ -1,4 +1,9 @@
-const CACHE_NAME = 'nnniclom-shell-v11';
+const CACHE_NAME = 'nnniclom-shell-v12';
+const IS_DEV_HOST =
+  self.location.hostname === 'localhost' ||
+  self.location.hostname === '127.0.0.1' ||
+  self.location.hostname.startsWith('ais-dev-');
+
 const STATIC_ASSETS = [
   '/',
   '/manifest.webmanifest',
@@ -9,7 +14,20 @@ const STATIC_ASSETS = [
   '/icons/iclom-512.png',
 ];
 
+function isImmutableHashedNextAsset(pathname) {
+  // Production Next.js chunks contain a content hash (e.g. 123-0123456789abcdef.js).
+  // Unhashed dev chunks like app-pages-internals.js, main-app.js, webpack.js, app/page.js must NEVER be cached.
+  return (
+    pathname.startsWith('/_next/static/') &&
+    (/[.-][a-f0-9]{12,}\./i.test(pathname) || pathname.startsWith('/_next/static/media/'))
+  );
+}
+
 self.addEventListener('install', (event) => {
+  if (IS_DEV_HOST) {
+    event.waitUntil(self.skipWaiting());
+    return;
+  }
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).then(() => self.skipWaiting())
   );
@@ -19,12 +37,21 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => IS_DEV_HOST || k !== CACHE_NAME)
+            .map((k) => caches.delete(k))
+        )
+      )
+      .then(() => (IS_DEV_HOST ? self.registration.unregister() : undefined))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
+  if (IS_DEV_HOST) return;
+
   const { request } = event;
   if (request.method !== 'GET') return;
 
@@ -33,12 +60,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Never serve stale cache-first for Next.js dev chunks (unhashed URLs with ?v= timestamp)
-  if (url.pathname.startsWith('/_next/static/') && url.searchParams.has('v')) {
+  // Always let unhashed Next.js static files (e.g. dev chunks or ?v= files) go directly to the network
+  if (url.pathname.startsWith('/_next/static/') && (url.searchParams.has('v') || !isImmutableHashedNextAsset(url.pathname))) {
     return;
   }
 
-  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/') || url.pathname === '/pdf.worker.min.mjs') {
+  if (
+    isImmutableHashedNextAsset(url.pathname) ||
+    url.pathname.startsWith('/icons/') ||
+    url.pathname === '/pdf.worker.min.mjs'
+  ) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>

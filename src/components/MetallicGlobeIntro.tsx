@@ -176,10 +176,10 @@ function buildGlobeTextures(maxAnisotropy: number, isSoftwareGl: boolean) {
     features: CountryGeoFeature[];
   };
 
-  const titaniumShades = ['#7c8696', '#8c96a6', '#9aa5b5', '#848e9e', '#a5b0c0', '#909aa9'];
+  const titaniumShades = ['#6e7989', '#8a96a8', '#a3afbf', '#7b8798', '#b4c0d0', '#929eb0'];
   const highlightedFeatures: CountryGeoFeature[] = [];
 
-  // 2. Render all regular territories in metallic titanium & steel gray scale
+  // 2. Render all regular territories in high-contrast metallic titanium & steel gray scale
   for (let i = 0; i < countriesFC.features.length; i++) {
     const feat = countriesFC.features[i];
     if (!feat.geometry) continue;
@@ -195,8 +195,8 @@ function buildGlobeTextures(maxAnisotropy: number, isSoftwareGl: boolean) {
     traceGeoFeature(aCtx, feat.geometry, width, height);
     aCtx.fillStyle = shade;
     aCtx.fill();
-    aCtx.strokeStyle = '#c0cad8';
-    aCtx.lineWidth = Math.max(0.85, width / 1800);
+    aCtx.strokeStyle = '#dce6f4';
+    aCtx.lineWidth = Math.max(1.1, width / 1500);
     aCtx.stroke();
 
     traceGeoFeature(alCtx, feat.geometry, width, height);
@@ -204,18 +204,18 @@ function buildGlobeTextures(maxAnisotropy: number, isSoftwareGl: boolean) {
     alCtx.fill();
 
     traceGeoFeature(mCtx, feat.geometry, width, height);
-    mCtx.fillStyle = '#cccccc';
+    mCtx.fillStyle = '#d4d4d4';
     mCtx.fill();
 
     traceGeoFeature(rCtx, feat.geometry, width, height);
-    rCtx.fillStyle = '#444444';
+    rCtx.fillStyle = '#383838';
     rCtx.fill();
 
     traceGeoFeature(bCtx, feat.geometry, width, height);
-    bCtx.fillStyle = '#848484';
+    bCtx.fillStyle = '#8e8e8e';
     bCtx.fill();
-    bCtx.strokeStyle = '#3a3a3a';
-    bCtx.lineWidth = Math.max(0.8, width / 1600);
+    bCtx.strokeStyle = '#2c2c2c';
+    bCtx.lineWidth = Math.max(0.9, width / 1500);
     bCtx.stroke();
   }
 
@@ -223,7 +223,7 @@ function buildGlobeTextures(maxAnisotropy: number, isSoftwareGl: boolean) {
   aCtx.save();
   aCtx.globalCompositeOperation = 'source-atop';
   for (let y = 0; y < height; y += 2) {
-    const alpha = y % 4 === 0 ? 0.065 : 0.035;
+    const alpha = y % 4 === 0 ? 0.08 : 0.042;
     aCtx.fillStyle = y % 6 === 0 ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha})`;
     aCtx.fillRect(0, y, width, 1);
   }
@@ -233,14 +233,14 @@ function buildGlobeTextures(maxAnisotropy: number, isSoftwareGl: boolean) {
   aCtx.fillRect(0, 0, width, height);
   aCtx.restore();
 
-  // 3. Highlight Spain (724) & China (156) in luminous polished platinum-chrome
+  // 3. Highlight Spain (724) & China (156) in high-contrast luminous polished platinum-chrome
   for (const feat of highlightedFeatures) {
     eCtx.save();
     traceGeoFeature(eCtx, feat.geometry, width, height);
-    eCtx.fillStyle = '#f8f2e2';
+    eCtx.fillStyle = '#fff9eb';
     eCtx.fill();
     eCtx.strokeStyle = '#ffffff';
-    eCtx.lineWidth = Math.max(2.0, width / 800);
+    eCtx.lineWidth = Math.max(2.4, width / 720);
     eCtx.stroke();
     eCtx.restore();
 
@@ -248,12 +248,12 @@ function buildGlobeTextures(maxAnisotropy: number, isSoftwareGl: boolean) {
     traceGeoFeature(aCtx, feat.geometry, width, height);
     const grad = aCtx.createLinearGradient(0, 0, width, height);
     grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.5, '#faefd2');
+    grad.addColorStop(0.5, '#fff4d6');
     grad.addColorStop(1, '#ffffff');
     aCtx.fillStyle = grad;
     aCtx.fill();
     aCtx.strokeStyle = '#ffffff';
-    aCtx.lineWidth = Math.max(1.8, width / 900);
+    aCtx.lineWidth = Math.max(2.2, width / 800);
     aCtx.stroke();
     aCtx.restore();
 
@@ -261,7 +261,7 @@ function buildGlobeTextures(maxAnisotropy: number, isSoftwareGl: boolean) {
     alCtx.fillStyle = '#ffffff';
     alCtx.fill();
     alCtx.strokeStyle = '#ffffff';
-    alCtx.lineWidth = Math.max(1.6, width / 950);
+    alCtx.lineWidth = Math.max(1.8, width / 900);
     alCtx.stroke();
 
     traceGeoFeature(mCtx, feat.geometry, width, height);
@@ -341,7 +341,7 @@ function createRadioWaveGroup(surfacePos: THREE.Vector3, colorHex: number) {
   group.quaternion.setFromUnitVectors(_zAxis, _normalTmp);
 
   const rings: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; phase: number }[] = [];
-  const ringGeo = new THREE.RingGeometry(0.036, 0.042, 56);
+  const ringGeo = new THREE.RingGeometry(0.035, 0.046, 64);
 
   for (let i = 0; i < 3; i++) {
     const mat = new THREE.MeshBasicMaterial({
@@ -362,43 +362,76 @@ function createRadioWaveGroup(surfacePos: THREE.Vector3, colorHex: number) {
 }
 
 /**
- * Creates a razor-crisp metallic platinum city label sprite positioned right below a radio-wave emitter.
+ * Draws evenly tracked uppercase thin lettering centered on a 2D canvas across all browsers.
+ */
+function drawTrackedCenteredText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  cy: number,
+  trackingPx: number,
+  mode: 'stroke' | 'fill'
+) {
+  const chars = Array.from(text);
+  const widths = chars.map((ch) => ctx.measureText(ch).width);
+  const totalWidth =
+    widths.reduce((acc, w) => acc + w, 0) + Math.max(0, chars.length - 1) * trackingPx;
+  let x = cx - totalWidth / 2;
+
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const w = widths[i];
+    if (mode === 'stroke') {
+      ctx.strokeText(ch, x + w / 2, cy);
+    } else {
+      ctx.fillText(ch, x + w / 2, cy);
+    }
+    x += w + trackingPx;
+  }
+}
+
+/**
+ * Creates a razor-crisp thin uppercase metallic city label sprite (1.5x scale) positioned
+ * tightly (0.8x offset) below a radio-wave emitter.
  */
 function createCityLabelSprite(
   label: string,
   surfacePos: THREE.Vector3,
   maxAnisotropy: number
 ) {
+  const upperLabel = label.toUpperCase();
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 160;
+  canvas.width = 768;
+  canvas.height = 240;
   const ctx = canvas.getContext('2d')!;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  ctx.font = '600 54px -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif';
+  ctx.font =
+    '200 84px "Inter", "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
   const cx = canvas.width / 2;
   const cy = canvas.height / 2;
+  const tracking = 10;
 
-  // Soft obsidian aura behind lettering for legibility over bright platinum Spain/China & black sea
+  // High-contrast obsidian halo behind thin uppercase glyphs so text reads crisply on any terrain
   ctx.save();
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.92)';
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.96)';
   ctx.lineWidth = 14;
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
-  ctx.shadowBlur = 12;
-  ctx.strokeText(label, cx, cy);
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.98)';
+  ctx.shadowBlur = 14;
+  drawTrackedCenteredText(ctx, upperLabel, cx, cy, tracking, 'stroke');
   ctx.restore();
 
-  const textGrad = ctx.createLinearGradient(0, cy - 28, 0, cy + 28);
+  const textGrad = ctx.createLinearGradient(0, cy - 42, 0, cy + 42);
   textGrad.addColorStop(0, '#ffffff');
-  textGrad.addColorStop(0.52, '#f6e7c1');
-  textGrad.addColorStop(1, '#cdd6e4');
+  textGrad.addColorStop(0.5, '#fff3cf');
+  textGrad.addColorStop(1, '#dce5f2');
   ctx.fillStyle = textGrad;
-  ctx.fillText(label, cx, cy);
+  drawTrackedCenteredText(ctx, upperLabel, cx, cy, tracking, 'fill');
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -414,7 +447,8 @@ function createCityLabelSprite(
 
   const sprite = new THREE.Sprite(material);
   sprite.position.copy(surfacePos);
-  sprite.scale.set(0.42, 0.131, 1);
+  // 1.5x larger than previous 0.42 x 0.131
+  sprite.scale.set(0.63, 0.197, 1);
   sprite.renderOrder = 6;
 
   return { sprite, material, texture };
@@ -467,14 +501,14 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.22;
+    renderer.toneMappingExposure = 1.32;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 1);
 
     container.appendChild(renderer.domElement);
 
-    // Studio environment reflection map for authentic titanium & brushed steel highlights
+    // Studio environment reflection map for authentic high-contrast titanium & brushed steel highlights
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
@@ -482,19 +516,19 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    // 3-point studio metallic lighting rig (only illuminates metallic land shell; ocean stays #000000)
-    const hemiLight = new THREE.HemisphereLight(0xdce6f5, 0x161920, 0.72);
+    // High-contrast 3-point studio metallic lighting rig (ocean stays #000000)
+    const hemiLight = new THREE.HemisphereLight(0xe4eeff, 0x0b0d12, 0.58);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff5e4, 2.5);
+    const keyLight = new THREE.DirectionalLight(0xfff7e8, 3.15);
     keyLight.position.set(3.8, 4.2, 5.2);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xb8d0f2, 1.55);
+    const rimLight = new THREE.DirectionalLight(0xc2dcff, 2.1);
     rimLight.position.set(-4.5, 1.8, -3.2);
     scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight(0x9ea9b8, 0.75);
+    const fillLight = new THREE.DirectionalLight(0x9ea9b8, 0.65);
     fillLight.position.set(-2.5, -2.5, 3.0);
     scene.add(fillLight);
 
@@ -519,7 +553,7 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     oceanMesh.renderOrder = 0;
     spinPivot.add(oceanMesh);
 
-    // Part 1B: Outer Metallic Continent Shell — Titanium, Steel & Polished Platinum Spain/China
+    // Part 1B: Outer Metallic Continent Shell — High-Contrast Titanium, Steel & Polished Platinum Spain/China
     const landGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.0018, segW, segH);
     const landMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
@@ -530,11 +564,11 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
       roughnessMap: textures.roughnessMap,
       roughness: 1.0,
       bumpMap: textures.bumpMap,
-      bumpScale: 0.032,
-      emissive: new THREE.Color(0xf7ecd2),
+      bumpScale: 0.044,
+      emissive: new THREE.Color(0xfff4d6),
       emissiveMap: textures.emissiveMap,
-      emissiveIntensity: 0.85,
-      envMapIntensity: 1.5,
+      emissiveIntensity: 1.15,
+      envMapIntensity: 1.75,
       transparent: true,
       depthWrite: false,
       side: THREE.FrontSide,
@@ -543,14 +577,14 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     landMesh.renderOrder = 1;
     spinPivot.add(landMesh);
 
-    // Part 2: Ultra-thin Titanium Silhouette Rim (pure edge definition, zero bleed into black ocean)
+    // Part 2: Razor-sharp High-Contrast Titanium Silhouette Rim (pure edge definition, zero bleed into black ocean)
     const rimGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.012, 64, 48);
     const rimMat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       uniforms: {
-        uColor: { value: new THREE.Color(0xc4cedc) },
+        uColor: { value: new THREE.Color(0xdce6f5) },
       },
       vertexShader: `
         varying vec3 vNormal;
@@ -568,8 +602,8 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
         varying vec3 vViewDir;
         void main() {
           float ndotv = clamp(dot(normalize(vNormal), normalize(vViewDir)), 0.0, 1.0);
-          float rim = pow(1.0 - ndotv, 6.8);
-          gl_FragColor = vec4(uColor, rim * 0.45);
+          float rim = pow(1.0 - ndotv, 6.2);
+          gl_FragColor = vec4(uColor, rim * 0.62);
         }
       `,
     });
@@ -577,17 +611,17 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     rimMesh.renderOrder = 2;
     tiltPivot.add(rimMesh);
 
-    // Part 3: Precision Beacons & Subtle Radio Waves at Málaga (Southern Spain) and Sichuan (China)
+    // Part 3: High-Contrast Beacons & Radio Waves at Málaga (Southern Spain) and Dazhou (Sichuan, China)
     latLonToVec3(MALAGA_LAT, MALAGA_LON, GLOBE_RADIUS * 1.007, _malagaVec);
     latLonToVec3(SICHUAN_LAT, SICHUAN_LON, GLOBE_RADIUS * 1.007, _sichuanVec);
 
-    const beaconGeo = new THREE.SphereGeometry(0.02, 16, 16);
+    const beaconGeo = new THREE.SphereGeometry(0.024, 16, 16);
     const beaconMat = new THREE.MeshStandardMaterial({
-      color: 0xfff3d4,
-      emissive: new THREE.Color(0xf2d388),
-      emissiveIntensity: 1.25,
+      color: 0xffffff,
+      emissive: new THREE.Color(0xffdc85),
+      emissiveIntensity: 1.9,
       metalness: 0.9,
-      roughness: 0.15,
+      roughness: 0.12,
     });
     const malagaBeacon = new THREE.Mesh(beaconGeo, beaconMat);
     malagaBeacon.position.copy(_malagaVec);
@@ -597,104 +631,104 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     sichuanBeacon.position.copy(_sichuanVec);
     spinPivot.add(sichuanBeacon);
 
-    // Subtle concentric radio-wave emitters tangent to Málaga & Sichuan
+    // High-contrast concentric radio-wave emitters tangent to Málaga & Dazhou
     const malagaWaves = createRadioWaveGroup(
       latLonToVec3(MALAGA_LAT, MALAGA_LON, GLOBE_RADIUS * 1.01),
-      0xf3e4c2
+      0xfff6dc
     );
     spinPivot.add(malagaWaves.group);
 
     const sichuanWaves = createRadioWaveGroup(
       latLonToVec3(SICHUAN_LAT, SICHUAN_LON, GLOBE_RADIUS * 1.01),
-      0xf3e4c2
+      0xfff6dc
     );
     spinPivot.add(sichuanWaves.group);
 
-    // City labels positioned directly underneath each beacon's expanding radio waves
+    // Thin uppercase 1.5x city labels positioned tightly (0.8x spacing) below each wave emitter
     const malagaLabel = createCityLabelSprite(
-      'Málaga',
-      latLonToVec3(MALAGA_LAT - 9.4, MALAGA_LON, GLOBE_RADIUS * 1.035),
+      'MÁLAGA',
+      latLonToVec3(MALAGA_LAT - 7.5, MALAGA_LON, GLOBE_RADIUS * 1.035),
       maxAnisotropy
     );
     spinPivot.add(malagaLabel.sprite);
 
     const dazhouLabel = createCityLabelSprite(
-      'Dazhou',
-      latLonToVec3(SICHUAN_LAT - 9.4, SICHUAN_LON, GLOBE_RADIUS * 1.035),
+      'DAZHOU',
+      latLonToVec3(SICHUAN_LAT - 7.5, SICHUAN_LON, GLOBE_RADIUS * 1.035),
       maxAnisotropy
     );
     spinPivot.add(dazhouLabel.sprite);
 
-    // Part 5: Twin Luminous W <-> E Eurasian Rays:
-    // Ray 1 (Incoming): originates in Wanyuan, Sichuan and arrives at Málaga FROM THE EAST (E) before rotation starts.
+    // Part 5: High-Contrast Twin Luminous W <-> E Eurasian Rays:
+    // Ray 1 (Incoming): originates in Dazhou, Sichuan and arrives at Málaga FROM THE EAST (E) right as Málaga hits dead center.
     const incomingCurve = buildEurasianArcCurve(true, 0.22, 7.0, 120);
-    const incomingGeo = new THREE.TubeGeometry(incomingCurve, 120, 0.0055, 8, false);
+    const incomingGeo = new THREE.TubeGeometry(incomingCurve, 120, 0.0075, 8, false);
     const incomingTotalIndices = incomingGeo.index ? incomingGeo.index.count : 0;
     incomingGeo.setDrawRange(0, 0);
 
     const incomingMat = new THREE.MeshStandardMaterial({
-      color: 0xe6eefc,
-      emissive: new THREE.Color(0xc8dcf8),
-      emissiveIntensity: 0.95,
-      metalness: 0.9,
-      roughness: 0.18,
+      color: 0xffffff,
+      emissive: new THREE.Color(0xaad4ff),
+      emissiveIntensity: 1.85,
+      metalness: 0.85,
+      roughness: 0.14,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.98,
     });
     const incomingMesh = new THREE.Mesh(incomingGeo, incomingMat);
     spinPivot.add(incomingMesh);
 
-    // Ray 2 (Outgoing): launches from Málaga eastward (W -> E) to Wanyuan, Sichuan (Huider / Huidar Automation) as the globe turns slowly!
+    // Ray 2 (Outgoing): launches from Málaga eastward (W -> E) to Dazhou, Sichuan (Huider Automation) 1/8 turn after center.
     const outgoingCurve = buildEurasianArcCurve(false, 0.26, -4.5, 120);
-    const outgoingGeo = new THREE.TubeGeometry(outgoingCurve, 120, 0.0068, 8, false);
+    const outgoingGeo = new THREE.TubeGeometry(outgoingCurve, 120, 0.0092, 8, false);
     const outgoingTotalIndices = outgoingGeo.index ? outgoingGeo.index.count : 0;
     outgoingGeo.setDrawRange(0, 0);
 
     const outgoingMat = new THREE.MeshStandardMaterial({
-      color: 0xf8e6b4,
-      emissive: new THREE.Color(0xe6ba5c),
-      emissiveIntensity: 1.05,
-      metalness: 0.95,
-      roughness: 0.15,
+      color: 0xfff4cc,
+      emissive: new THREE.Color(0xffca52),
+      emissiveIntensity: 2.05,
+      metalness: 0.92,
+      roughness: 0.12,
     });
     const outgoingMesh = new THREE.Mesh(outgoingGeo, outgoingMat);
     spinPivot.add(outgoingMesh);
 
-    // Constant 16 seconds per full revolution (360° / 16s = 22.5°/s, W -> E viewpoint sweep):
-    // 1/8 revolution = 45° = exact 2000ms!
+    // Constant 24 seconds per full revolution (360° / 24s = 15.0°/s, W -> E viewpoint sweep):
+    // 1/8 revolution = 45° = exact 3000ms!
     // Strict sequential entry:
     //   1. HUIDER (left logo):  0.00s -> 2.00s
     //   2. iCLOM  (right logo): 2.00s -> 4.00s
-    //   3. Globe  (0.3s fade):  4.00s -> 4.30s — ALREADY spinning smoothly at 16 s/rev!
-    // At fade-in complete (4.30s): Spain/Málaga is in the middle of the right half (+60° from center).
-    // +1/8 turn (6.30s): Málaga (+15°) begins emitting subtle radio waves.
-    // 6.48s -> 6.967s: Incoming ray from the East (E) sweeps in and arrives at Málaga at EXACT DEAD CENTER (0°)!
-    // +1/8 turn after center (8.967s): Málaga (-45°) launches outgoing ray to Dazhou, Sichuan, China!
-    // 11.948s: Outgoing ray arrives in Dazhou right as Dazhou reaches DEAD CENTER (0°), with confirmation radio waves.
-    // 12.60s: Intro concludes and transitions cleanly into the home screen with the module buttons.
-    const REV_MS = 16000;
-    const OMEGA_RAD_PER_MS = (2 * Math.PI) / REV_MS; // 22.5°/s
+    //   3. Globe  (0.6s fade, x2): 4.00s -> 4.60s — ALREADY spinning smoothly at 24 s/rev!
+    // At fade-in complete (4.60s): Spain/Málaga sits squarely in the center of the right half (+43° -> x ≈ 0.55R).
+    // +~1/8 turn from globe start (6.80s): Málaga (+10°) begins emitting high-contrast radio waves + "MÁLAGA" underneath.
+    // 6.95s -> 7.467s: Incoming East ray arrives at Málaga at EXACT DEAD CENTER (0°)!
+    // +1/8 turn past center (10.467s): Málaga (-45°) launches outgoing ray to Dazhou, Sichuan, China!
+    // 14.938s: Outgoing ray lands in Dazhou right as Dazhou reaches DEAD CENTER (0°), emitting Dazhou waves + "DAZHOU".
+    // 16.40s: Intro concludes cleanly into the home screen with the module buttons.
+    const REV_MS = 24000;
+    const OMEGA_RAD_PER_MS = (2 * Math.PI) / REV_MS; // 15.0°/s
 
-    const GLOBE_FADE_END_MS = 4300; // 4.0s start + 0.3s fade-in
-    const WAVES_START_MS = GLOBE_FADE_END_MS + REV_MS / 8; // 6300ms (+1/8 turn after full fade-in)
-    const INITIAL_OFFSET_DEG = 60; // Spain clearly centered in the right half of the globe at full fade-in
-    const MALAGA_CENTER_MS = GLOBE_FADE_END_MS + (INITIAL_OFFSET_DEG / 360) * REV_MS; // 6966.7ms (Málaga dead-center)
-    const INCOMING_START_MS = WAVES_START_MS + 180; // 6480ms (waves emit first, then East ray arrives)
-    const INCOMING_DURATION_MS = MALAGA_CENTER_MS - INCOMING_START_MS; // ~487ms -> arrives at exact center!
-    const OUTGOING_START_MS = MALAGA_CENTER_MS + REV_MS / 8; // 8966.7ms (+1/8 turn past center)
+    const GLOBE_FADE_END_MS = 4600; // 4.0s start + 0.6s (x2) fade-in
+    const INITIAL_OFFSET_DEG = 43; // Exact optical center of the right half of the globe at full fade-in (cos(36.7°)*sin(43°) ≈ 0.55R)
+    const MALAGA_CENTER_MS = GLOBE_FADE_END_MS + (INITIAL_OFFSET_DEG / 360) * REV_MS; // ~7466.7ms (Málaga dead-center)
+    const WAVES_START_MS = MALAGA_CENTER_MS - 680; // ~6787ms (waves + MÁLAGA emit first as Spain nears center)
+    const INCOMING_START_MS = WAVES_START_MS + 180; // ~6967ms
+    const INCOMING_DURATION_MS = MALAGA_CENTER_MS - INCOMING_START_MS; // ~500ms -> arrives at exact center!
+    const OUTGOING_START_MS = MALAGA_CENTER_MS + REV_MS / 8; // ~10466.7ms (+1/8 turn = 3000ms past center)
 
     const spanDeg = SICHUAN_LON - MALAGA_LON; // 112.07° East
-    const SICHUAN_CENTER_MS = MALAGA_CENTER_MS + (spanDeg / 360) * REV_MS; // ~11948ms (Dazhou dead-center)
-    const DAZHOU_ARRIVAL_MS = SICHUAN_CENTER_MS - 120; // Ray arrives cleanly as Dazhou centers
-    const OUTGOING_DURATION_MS = DAZHOU_ARRIVAL_MS - OUTGOING_START_MS; // ~2861ms
-    const TOTAL_MS = Math.round(SICHUAN_CENTER_MS + 1450); // Hold Dazhou waves + "Dazhou" label ~1.45s
+    const SICHUAN_CENTER_MS = MALAGA_CENTER_MS + (spanDeg / 360) * REV_MS; // ~14938ms (Dazhou dead-center)
+    const DAZHOU_ARRIVAL_MS = SICHUAN_CENTER_MS - 140; // Ray arrives cleanly as Dazhou centers
+    const OUTGOING_DURATION_MS = DAZHOU_ARRIVAL_MS - OUTGOING_START_MS; // ~4331ms
+    const TOTAL_MS = Math.round(SICHUAN_CENTER_MS + 1500); // Hold Dazhou waves + "DAZHOU" label ~1.5s
 
     const malagaCenterRotY = -Math.PI / 2 - degToRad(MALAGA_LON);
     const sichuanCenterRotY = -Math.PI / 2 - degToRad(SICHUAN_LON);
     const startTiltX = degToRad(35);
     const endTiltX = degToRad(31);
 
-    // Initialize position already aligned with continuous 16s/rev rotation
+    // Initialize position already aligned with continuous 24s/rev rotation
     spinPivot.rotation.y = malagaCenterRotY - (0 - MALAGA_CENTER_MS) * OMEGA_RAD_PER_MS;
     tiltPivot.rotation.x = startTiltX;
 
@@ -751,13 +785,13 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
       if (disposed) return;
       const elapsed = performance.now() - startTime;
 
-      // Continuous constant-speed W -> E rotation (16s / revolution) right up until Dazhou centers,
+      // Continuous constant-speed W -> E rotation (24s / revolution) right up until Dazhou centers,
       // then a gentle final micro-settle while China stays framed dead-center
       if (elapsed <= SICHUAN_CENTER_MS) {
         spinPivot.rotation.y = malagaCenterRotY - (elapsed - MALAGA_CENTER_MS) * OMEGA_RAD_PER_MS;
       } else {
-        const settleT = THREE.MathUtils.clamp((elapsed - SICHUAN_CENTER_MS) / 1450, 0, 1);
-        const extraRad = degToRad(3.6) * easeOutCubic(settleT);
+        const settleT = THREE.MathUtils.clamp((elapsed - SICHUAN_CENTER_MS) / 1500, 0, 1);
+        const extraRad = degToRad(3.2) * easeOutCubic(settleT);
         spinPivot.rotation.y = sichuanCenterRotY - extraRad;
       }
 
@@ -768,17 +802,17 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
       );
       tiltPivot.rotation.x = THREE.MathUtils.lerp(startTiltX, endTiltX, easeInOutCubic(tiltProgress));
 
-      // 1. FIRST (after 1/8 turn from full fade-in): Subtle expanding radio waves from Málaga + "Málaga" label beneath waves
+      // 1. FIRST: High-contrast expanding radio waves from Málaga + thin uppercase "MÁLAGA" underneath
       const waveElapsed = Math.max(0, elapsed - WAVES_START_MS);
       const malagaEnvelope =
-        elapsed >= WAVES_START_MS && elapsed < OUTGOING_START_MS + 900
+        elapsed >= WAVES_START_MS && elapsed < OUTGOING_START_MS + 1100
           ? THREE.MathUtils.clamp(waveElapsed / 250, 0, 1) *
-            THREE.MathUtils.clamp(1 - (elapsed - OUTGOING_START_MS) / 900, 0, 1)
+            THREE.MathUtils.clamp(1 - (elapsed - OUTGOING_START_MS) / 1100, 0, 1)
           : 0;
       for (const r of malagaWaves.rings) {
         const cycle = ((waveElapsed / 1050) + r.phase) % 1;
-        r.mesh.scale.setScalar(0.35 + cycle * 4.2);
-        r.mat.opacity = Math.sin(cycle * Math.PI) * 0.54 * malagaEnvelope;
+        r.mesh.scale.setScalar(0.35 + cycle * 4.4);
+        r.mat.opacity = Math.sin(cycle * Math.PI) * 0.92 * malagaEnvelope;
       }
       malagaLabel.material.opacity = malagaEnvelope;
 
@@ -798,7 +832,7 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
         const count = Math.max(0, Math.floor(incomingTotalIndices * (endFrac - startFrac)));
         incomingGeo.setDrawRange(startIdx, count);
       }
-      incomingMat.opacity = elapsed > OUTGOING_START_MS ? 0.42 : 0.92;
+      incomingMat.opacity = elapsed > OUTGOING_START_MS ? 0.56 : 0.98;
 
       // 3. THIRD (+1/8 turn past center): Outgoing Ray #2 launches Málaga -> Dazhou, Sichuan, China
       const outRaw = THREE.MathUtils.clamp(
@@ -811,12 +845,12 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
         outgoingGeo.setDrawRange(0, Math.floor(outgoingTotalIndices * rayProgress));
       }
 
-      // 4. WHEN RAY ARRIVES AT DAZHOU: emit expanding radio waves + fade in "Dazhou" right below the waves
+      // 4. WHEN RAY ARRIVES AT DAZHOU: emit high-contrast radio waves + fade in "DAZHOU" tightly underneath
       const sichuanEnvelope = THREE.MathUtils.clamp((elapsed - DAZHOU_ARRIVAL_MS) / 280, 0, 1);
       for (const r of sichuanWaves.rings) {
         const cycle = ((Math.max(0, elapsed - DAZHOU_ARRIVAL_MS) / 920) + r.phase) % 1;
-        r.mesh.scale.setScalar(0.35 + cycle * 4.4);
-        r.mat.opacity = Math.sin(cycle * Math.PI) * 0.56 * sichuanEnvelope;
+        r.mesh.scale.setScalar(0.35 + cycle * 4.6);
+        r.mat.opacity = Math.sin(cycle * Math.PI) * 0.94 * sichuanEnvelope;
       }
       dazhouLabel.material.opacity = sichuanEnvelope;
 

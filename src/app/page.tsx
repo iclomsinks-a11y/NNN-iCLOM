@@ -67,6 +67,7 @@ export default function DashboardPage() {
   const { profile, hasRdAccess } = useAuth();
   const { t } = useI18n();
 
+  const [clientReady, setClientReady] = useState(false);
   const [introKey, setIntroKey] = useState(0);
   const [showDeck, setShowDeck] = useState(false);
   const [slowDeckReveal, setSlowDeckReveal] = useState(false);
@@ -78,6 +79,10 @@ export default function DashboardPage() {
   const introDragStartRef = useRef<{ x: number; y: number; pointerType: string } | null>(null);
   const lastIntroPointerTypeRef = useRef<string>('mouse');
   const unmountTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setClientReady(true);
+  }, []);
 
   // Reset launch sequence whenever introKey increments (e.g., Repetir intro in dev)
   useEffect(() => {
@@ -352,7 +357,7 @@ export default function DashboardPage() {
 
             {/* Lower two-thirds: 3D Metallic Titanium & Steel Globe rotating slowly W -> E */}
             <div className="flex-1 min-h-0 w-full max-w-[680px] flex items-center justify-center animate-iclom-globe">
-              <MetallicGlobeIntro onComplete={handleGlobeComplete} />
+              {clientReady && <MetallicGlobeIntro onComplete={handleGlobeComplete} />}
             </div>
           </div>
         )}

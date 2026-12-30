@@ -150,7 +150,7 @@ textarea::placeholder {
 }
 
 .animate-iclom-globe {
-  animation: iclomStepFadeIn 300ms ease-out 4000ms both;
+  animation: iclomStepFadeIn 600ms ease-out 4000ms both;
 }
 
 .animate-iclom-deck {
