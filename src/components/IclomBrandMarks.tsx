@@ -57,6 +57,8 @@ export function HuiderMetallicLogo({
       <img
         src={OFFICIAL_HUIDER_METALLIC_SRC}
         alt="HUIDER"
+        loading="eager"
+        decoding="sync"
         draggable={false}
         className="w-full h-full object-contain pointer-events-none"
       />
@@ -65,16 +67,13 @@ export function HuiderMetallicLogo({
 }
 
 /**
- * Official metallic full iCLOM wordmark cropped cleanly to the logo band,
- * with metallic gold-gradient "BUSINESS" directly underneath aligned to the right.
+ * Official metallic full iCLOM wordmark cropped cleanly to the logo band.
  */
 export function IclomFullLockup({
-  showBusiness = true,
   animateSequence = false,
   compact = false,
   className = '',
 }: {
-  showBusiness?: boolean;
   animateSequence?: boolean;
   compact?: boolean;
   className?: string;
@@ -93,29 +92,12 @@ export function IclomFullLockup({
         <img
           src={OFFICIAL_METALLIC_WORDMARK_SRC}
           alt="iCLOM"
+          loading="eager"
+          decoding="sync"
           draggable={false}
           className="w-full h-full object-cover object-bottom pointer-events-none"
         />
       </div>
-
-      {showBusiness && (
-        <div
-          className={`w-full flex justify-end ${
-            compact ? 'mt-1' : 'mt-2 sm:mt-2.5'
-          } ${animateSequence ? 'animate-iclom-step-3' : ''}`}
-        >
-          <span
-            aria-label="Business"
-            className={`${
-              compact
-                ? 'tracking-[0.22em] text-[8px] sm:text-[9px]'
-                : 'tracking-[0.24em] text-[9px] sm:text-[11px]'
-            } inline-block pr-0 text-right font-semibold uppercase leading-none bg-gradient-to-r from-[#9E6E1B] via-[#F5DC8E] to-[#C69231] bg-clip-text text-transparent`}
-          >
-            BUSINESS
-          </span>
-        </div>
-      )}
     </div>
   );
 }
@@ -139,8 +121,110 @@ export function DualMetallicPartnerLogos({ className = '' }: { className?: strin
       />
 
       <div className="pt-3 sm:pt-4 md:pt-5 animate-iclom-partner-logo">
-        <IclomFullLockup showBusiness={false} />
+        <IclomFullLockup />
       </div>
     </div>
   );
 }
+
+/**
+ * Compact dual-partner header lockup displaying both HUIDER and iCLOM metallic logos.
+ * - variant="obsidian": blends directly into pure black headers
+ * - variant="adaptive": framed in a sleek obsidian badge so metallic black logos stay crisp in light & dark modes
+ */
+export function HeaderPartnerLogos({
+  variant = 'adaptive',
+  size = 'md',
+  isSyncing = false,
+  className = '',
+}: {
+  variant?: 'obsidian' | 'adaptive';
+  size?: 'sm' | 'md' | 'xl';
+  isSyncing?: boolean;
+  className?: string;
+}) {
+  const isSmall = size === 'sm';
+  const isXl = size === 'xl';
+  const containerClasses =
+    variant === 'adaptive'
+      ? isXl
+        ? 'bg-black rounded-full px-4 sm:px-6 py-1.5 sm:py-2 border border-black/15 dark:border-white/14 shadow-sm max-w-full relative overflow-hidden'
+        : 'bg-black rounded-full px-3 sm:px-3.5 py-1 border border-black/15 dark:border-white/14 shadow-sm relative overflow-hidden'
+      : 'max-w-full relative overflow-hidden';
+
+  return (
+    <div
+      className={`inline-flex items-center justify-center shrink-0 select-none ${
+        isXl
+          ? 'gap-3.5 sm:gap-6'
+          : isSmall
+            ? 'gap-2 sm:gap-2.5'
+            : 'gap-2.5 sm:gap-3.5'
+      } ${containerClasses} ${className}`}
+    >
+      {/* HUIDER metallic mark */}
+      <div
+        className={`relative overflow-hidden shrink-0 ${
+          isXl
+            ? 'w-[110px] sm:w-[148px] aspect-[16/9]'
+            : isSmall
+              ? 'w-[50px] sm:w-[62px] aspect-[16/9]'
+              : 'w-[58px] sm:w-[74px] aspect-[16/9]'
+        }`}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={OFFICIAL_HUIDER_METALLIC_SRC}
+          alt="HUIDER"
+          loading="eager"
+          decoding="sync"
+          draggable={false}
+          className="w-full h-full object-contain pointer-events-none"
+        />
+      </div>
+
+      <div
+        aria-hidden="true"
+        className={`${
+          isXl
+            ? 'h-9 sm:h-12'
+            : isSmall
+              ? 'h-4 sm:h-5'
+              : 'h-5 sm:h-6'
+        } w-px bg-gradient-to-b from-transparent via-zinc-300/45 to-transparent shrink-0`}
+      />
+
+      {/* iCLOM metallic wordmark */}
+      <div className="inline-flex flex-col items-end justify-center shrink-0 pt-0.5">
+        <div
+          className={`relative overflow-hidden shrink-0 ${
+            isXl
+              ? 'w-[130px] sm:w-[176px] aspect-[10/1.25]'
+              : isSmall
+                ? 'w-[58px] sm:w-[72px] aspect-[10/1.25]'
+                : 'w-[68px] sm:w-[88px] aspect-[10/1.25]'
+          }`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={OFFICIAL_METALLIC_WORDMARK_SRC}
+            alt="iCLOM"
+            loading="eager"
+            decoding="sync"
+            draggable={false}
+            className="w-full h-full object-cover object-bottom pointer-events-none"
+          />
+        </div>
+      </div>
+
+      {/* Turquoise vertical light sweep with glow moving left to right when isSyncing is active */}
+      {isSyncing && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 w-8 pointer-events-none animate-turquoise-sweep z-10 bg-gradient-to-r from-transparent via-[rgba(45,212,191,0.65)] to-transparent shadow-[0_0_16px_rgba(45,212,191,0.8)]"
+        />
+      )}
+    </div>
+  );
+}
+

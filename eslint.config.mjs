@@ -12,7 +12,7 @@ const compat = new FlatCompat({
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
-    ignores: ["supabase/functions/**", "cloudflare-worker/**", "out/**", ".next/**", "public/pdf.worker.min.mjs", "next-env.d.ts"],
+    ignores: ["supabase/functions/**", "cloudflare-worker/**", "out/**", ".next/**", ".next-dev/**", "public/pdf.worker.min.mjs", "next-env.d.ts"],
   },
 ];
 

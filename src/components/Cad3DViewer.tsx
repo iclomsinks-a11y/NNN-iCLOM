@@ -300,7 +300,10 @@ export function Cad3DViewer({
       preserveDrawingBuffer: false, // Prevents canvas screenshot scraping
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSoftwareGl ? 1 : 2));
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = !isSoftwareGl;
@@ -493,20 +496,31 @@ export function Cad3DViewer({
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
     renderer.domElement.addEventListener('pointerup', onPointerUp);
 
+    let lastW = width;
+    let lastH = height;
+    let resizeRafId = 0;
     const resizeObserver = new ResizeObserver(() => {
-      if (disposed || !container) return;
-      const w = Math.max(container.clientWidth, 320);
-      const h = Math.max(container.clientHeight, 320);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      requestRender();
+      if (disposed || resizeRafId) return;
+      resizeRafId = window.requestAnimationFrame(() => {
+        resizeRafId = 0;
+        if (disposed || !container) return;
+        const w = Math.max(container.clientWidth, 320);
+        const h = Math.max(container.clientHeight, 320);
+        if (w === lastW && h === lastH) return;
+        lastW = w;
+        lastH = h;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+        requestRender();
+      });
     });
     resizeObserver.observe(container);
 
     return () => {
       disposed = true;
       window.cancelAnimationFrame(rafId);
+      if (resizeRafId) window.cancelAnimationFrame(resizeRafId);
       resizeObserver.disconnect();
       controls.removeEventListener('change', requestRender);
       controls.dispose();

@@ -7,15 +7,14 @@ import {
   Eye,
   EyeOff,
   Loader2,
-  Moon,
   ShieldCheck,
-  Sun,
 } from 'lucide-react';
 import { callEdgeFunction, getSupabaseClient } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { IclomLogo } from '@/components/IclomLogo';
+import { HeaderPartnerLogos } from '@/components/IclomBrandMarks';
 import {
   TurnstileWidget,
   type TurnstileStatus,
@@ -54,7 +53,7 @@ function LoginInner() {
   const router = useRouter();
   const { session, refreshProfile } = useAuth();
   const { lang, t } = useI18n();
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
 
   const [statusLoading, setStatusLoading] = useState(!resetTokenParam);
   const [onboarding, setOnboarding] = useState<OnboardingStatus | null>(null);
@@ -331,27 +330,8 @@ function LoginInner() {
         </div>
       )}
 
-      <header className="relative h-16 sm:h-[72px] px-6 flex items-center justify-between">
-        <div className="hidden sm:flex items-center gap-2.5">
-          <span className="font-semibold text-sm tracking-tight">{t.brand}</span>
-        </div>
-        <div className="sm:hidden" />
-
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
-          <IclomLogo size="xl" />
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-full bg-black/5 dark:bg-white/10 cursor-pointer"
-          >
-            {theme === 'dark' ? (
-              <Sun className="w-4 h-4" />
-            ) : (
-              <Moon className="w-4 h-4" />
-            )}
-          </button>
-        </div>
+      <header className="sticky top-0 z-20 h-22 sm:h-28 px-4 sm:px-6 flex items-center justify-center">
+        <HeaderPartnerLogos variant="adaptive" size="xl" />
       </header>
 
       <main className="flex-1 flex items-center justify-center p-4">

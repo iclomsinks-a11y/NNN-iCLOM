@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
-  ClipboardCheck,
-  Clock,
+  ChevronLeft,
+  ChevronRight,
   FileJson,
   History,
   Lock,
@@ -24,122 +24,130 @@ import type {
 
 const CATEGORIES: NegotiationCategory[] = ['Patente', 'Royalties', 'Salario', 'Territorialidad'];
 
+const CATEGORY_LABELS: Record<NegotiationCategory, string> = {
+  Patente: 'Patentes',
+  Royalties: 'Royalties',
+  Salario: 'Dirección técnica y knowhow',
+  Territorialidad: 'Ámbito, facultades y arbitraje',
+};
+
+const CLAUSE_NUMBER_BY_CODE: Record<string, string> = {
+  'CL-PAT-01': '1',
+  'CL-ROY-01': '2',
+  'CL-SAL-01': '3',
+  'CL-TER-01': '4',
+};
+
+const TERMS_CACHE_KEY = 'iclom_negotiation_terms_v1';
+
 const INITIAL_DEMO_TERMS: NegotiationTerm[] = [
   {
     id: '10000000-0000-0000-0000-000000000001',
     id_clausula: 'CL-PAT-01',
-    titulo: 'Titularidad PCT, Patente EE. UU., Registro CNIPA y Blindaje NNN (v2.1)',
+    titulo: 'Patentes',
     categoria: 'Patente',
     propuesta_titular:
-      'Titularidad 100 % del inventor (PCT ES2012/070492 + patente vigente en EE. UU.). Carl tramita en China a nombre de Juan Antonio las nuevas patentes/MU y el registro CNIPA multi-clase (11, 20, 19, 37, 42) de iCLOM, Kitchen, Bath, Caravan, Yacht, Stone, Peripherals y Living. Cero cotitularidad en los 4 avances; tolerancias críticas (2–3 mm, R31/R32, doble eje hueco) y código protegidos bajo Acuerdo Marco NNN.',
+      'iCLOM retiene el 100% de la titularidad de la patente base, prioridad PCT y modelos de utilidad. Licencia exclusiva condicionada a hitos de facturación.',
     contrapropuesta_inversor:
-      'Pendiente de respuesta formal de Carl tras entrega del Dossier Estratégico v2.1.',
+      'Licencia exclusiva de fabricación en China por 10 años; cotitularidad 50/50 únicamente en mejoras financiadas íntegramente por la planta.',
     estado: 'abierto',
-    aprobado_titular: true,
-    aprobado_titular_at: '2026-12-28T15:30:00.000Z',
+    aprobado_titular: false,
+    aprobado_titular_at: null,
     aprobado_inversor: false,
     aprobado_inversor_at: null,
     historial_cambios: [
       {
-        timestamp: '2026-12-28T15:30:00.000Z',
+        timestamp: '2026-06-01T09:00:00.000Z',
         actor_name: 'Juan Antonio Abelló Jiménez',
         party: 'titular',
         action: 'created',
-        note: 'Actualizado al Marco Definitivo v2.1',
+        note: 'Cláusula base de propiedad industrial registrada',
       },
     ],
     acta_inmutable_json: null,
     acta_sha256: null,
     locked_at: null,
-    created_at: '2026-12-28T15:30:00.000Z',
-    updated_at: '2026-12-28T15:30:00.000Z',
+    created_at: '2026-06-01T09:00:00.000Z',
+    updated_at: '2026-06-01T09:00:00.000Z',
   },
   {
     id: '10000000-0000-0000-0000-000000000002',
     id_clausula: 'CL-ROY-01',
-    titulo: 'Canon 500.000 €, Royalties 10% / 15% PVP, Calidad y Transferencia ×3 (v2.1)',
+    titulo: 'Royalties',
     categoria: 'Royalties',
     propuesta_titular:
-      'Canon de entrada 500.000 € netos (posibilidad de socio inicial al arranque sin coste, sugerido marmolista; retracto Año 1: 10 % = 50.000 € retenidos / 90 % = 450.000 € solo con subrogación). Royalty 10 % en estándar lujo (acero inox 304/316/Titanio G5, cristal cuarzo UVC, PVD según plano) o 15 % sobre PVP si rebaja calidades. Escalado +50 % (15 % / 22,5 % PVP) con nuevo socio parcial, +100 % (20 % / 30 % PVP) en venta total y canon exponencial ×3/año (300k € → 24,3 M€).',
+      'Royalty del 6.5% sobre precio ex-factory con mínimo anual garantizado de 180.000 EUR a partir del mes 12.',
     contrapropuesta_inversor:
-      'Pendiente de contraoferta por escrito de Carl.',
+      'Royalty escalonado: 5.0% hasta 10.000 uds/año y 4.25% a partir de 10.001 uds/año, con mínimo anual de 120.000 EUR.',
     estado: 'abierto',
-    aprobado_titular: true,
-    aprobado_titular_at: '2026-12-28T15:30:00.000Z',
+    aprobado_titular: false,
+    aprobado_titular_at: null,
     aprobado_inversor: false,
     aprobado_inversor_at: null,
     historial_cambios: [
       {
-        timestamp: '2026-12-28T15:30:00.000Z',
-        actor_name: 'Juan Antonio Abelló Jiménez',
-        party: 'titular',
-        action: 'created',
-        note: 'Actualizado a canon 500.000 € y royalty gama barata 15 % PVP (v2.1)',
+        timestamp: '2026-06-02T11:30:00.000Z',
+        actor_name: 'Carl (Partner China)',
+        party: 'inversor',
+        action: 'counterproposal',
+        note: 'Propuesta de tramo escalonado por volumen',
       },
     ],
     acta_inmutable_json: null,
     acta_sha256: null,
     locked_at: null,
-    created_at: '2026-12-28T15:30:00.000Z',
-    updated_at: '2026-12-28T15:30:00.000Z',
+    created_at: '2026-06-02T11:30:00.000Z',
+    updated_at: '2026-06-02T11:30:00.000Z',
   },
   {
     id: '10000000-0000-0000-0000-000000000003',
     id_clausula: 'CL-SAL-01',
-    titulo: 'Dirección Diseño I+D (6.000 €/mes +20 % Acumulativo por Hitos y Socio)',
+    titulo: 'Dirección técnica y knowhow',
     categoria: 'Salario',
     propuesta_titular:
-      'Contrato mercantil internacional B2B (3 años prorrogables, exento IVA): 6.000 € netos/mes + incremento +20 % acumulativo por entrada de nuevo socio además de Carl y por cada nuevo hito: patentes/MU, lanzamiento de iCLOM Bath, Caravan, Yacht, Stone, Peripherals (ósmosis + bomba gel, sin UVC) y mejoras considerables (motor en puerta, versión Full Touch sin manillas, Bluetooth/Wi-Fi/App).',
+      'Retribución anual de 140.000 EUR + cobertura de desplazamientos técnicos y dietas en planta China.',
     contrapropuesta_inversor:
-      'Pendiente de validación de Carl.',
+      '120.000 EUR fijos anuales + bonus de 30.000 EUR al validar lote piloto Serie Titanio (tolerancia holgura ±0.15 mm).',
     estado: 'abierto',
-    aprobado_titular: true,
-    aprobado_titular_at: '2026-12-28T15:30:00.000Z',
+    aprobado_titular: false,
+    aprobado_titular_at: null,
     aprobado_inversor: false,
     aprobado_inversor_at: null,
-    historial_cambios: [
-      {
-        timestamp: '2026-12-28T15:30:00.000Z',
-        actor_name: 'Juan Antonio Abelló Jiménez',
-        party: 'titular',
-        action: 'created',
-        note: 'Actualizado a 6.000 €/mes +20 % acumulativo (v2.1)',
-      },
-    ],
+    historial_cambios: [],
     acta_inmutable_json: null,
     acta_sha256: null,
     locked_at: null,
-    created_at: '2026-12-28T15:30:00.000Z',
-    updated_at: '2026-12-28T15:30:00.000Z',
+    created_at: '2026-06-03T10:00:00.000Z',
+    updated_at: '2026-06-03T10:00:00.000Z',
   },
   {
     id: '10000000-0000-0000-0000-000000000004',
     id_clausula: 'CL-TER-01',
-    titulo: 'Licencia China Solo iCLOM Kitchen (5 + 3/5 años) y Anexo OEM Resto del Mundo',
+    titulo: 'Ámbito, facultades y arbitraje',
     categoria: 'Territorialidad',
     propuesta_titular:
-      'Licencia exclusiva en RPC sin cogestión limitada a iCLOM Kitchen (Fase 1) por 5 años + prórrogas de 3 o 5 años (mínimos desde Año 2). Excluidos iCLOM Bath (mismas condiciones de entrada), Caravan, Yacht, Isla/Living y Stone (contrato propio). 100 % Resto del Mundo del titular (objetivo final EE. UU.) con Anexo OEM (3 + 2/3 años, PO expresa, CE/cUPC/NSF a nombre de iCLOM, dual-sourcing) + 2 unidades exposición España (Titanio G5 y Acero 316 V2.0).',
+      'Exclusividad comercial en Asia-Pacífico para el inversor; Europa y América reservadas a iCLOM. Controversias ante arbitraje CIETAC (Shanghái) en inglés.',
     contrapropuesta_inversor:
-      'Pendiente de confirmación de Carl.',
+      'Aceptado reparto territorial Asia-Pacífico / Europa-América y sumisión a arbitraje CIETAC.',
     estado: 'abierto',
     aprobado_titular: true,
-    aprobado_titular_at: '2026-12-28T15:30:00.000Z',
+    aprobado_titular_at: '2026-06-04T14:00:00.000Z',
     aprobado_inversor: false,
     aprobado_inversor_at: null,
     historial_cambios: [
       {
-        timestamp: '2026-12-28T15:30:00.000Z',
+        timestamp: '2026-06-04T14:00:00.000Z',
         actor_name: 'Juan Antonio Abelló Jiménez',
         party: 'titular',
         action: 'approve',
-        note: 'Actualizado al Marco Definitivo v2.1 (Kitchen + OEM Resto del Mundo)',
+        note: 'Aprobación del Titular registrada; pendiente confirmación del Inversor',
       },
     ],
     acta_inmutable_json: null,
     acta_sha256: null,
     locked_at: null,
-    created_at: '2026-12-28T15:30:00.000Z',
-    updated_at: '2026-12-28T15:30:00.000Z',
+    created_at: '2026-06-04T14:00:00.000Z',
+    updated_at: '2026-06-04T14:00:00.000Z',
   },
 ];
 
@@ -153,15 +161,31 @@ async function computeSha256Hex(text: string): Promise<string> {
 
 export default function NegotiationBoardPage() {
   const { profile } = useAuth();
-  const [terms, setTerms] = useState<NegotiationTerm[]>([]);
-  const [filterCat, setFilterCat] = useState<'Todas' | NegotiationCategory>('Todas');
-  const [loading, setLoading] = useState(true);
+  const [terms, setTerms] = useState<NegotiationTerm[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const cached = window.sessionStorage.getItem(TERMS_CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached) as NegotiationTerm[];
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch {
+        // fallback to default clauses
+      }
+    }
+    return INITIAL_DEMO_TERMS;
+  });
+  const [activeTermId, setActiveTermId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftTitular, setDraftTitular] = useState('');
   const [draftInversor, setDraftInversor] = useState('');
   const [expandedHistory, setExpandedHistory] = useState<Record<string, boolean>>({});
   const [selectedDeed, setSelectedDeed] = useState<NegotiationTerm | null>(null);
   const [showNewModal, setShowNewModal] = useState(false);
+
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const lastWheelNavRef = useRef<number>(0);
+  const enteredFromBoardRef = useRef(false);
 
   // New clause form
   const [newCode, setNewCode] = useState('');
@@ -175,33 +199,62 @@ export default function NegotiationBoardPage() {
 
   const canActExecutive = profile?.role === 'owner' || profile?.role === 'partner';
 
+  // Background refresh from Supabase without blocking initial paint
   const loadTerms = useCallback(async () => {
-    setLoading(true);
-    if (!isSupabaseConfigured) {
-      setTerms(INITIAL_DEMO_TERMS);
-      setLoading(false);
-      return;
-    }
-    const supabase = getSupabaseClient();
-    const { data, error } = await supabase
-      .from('negotiation_terms')
-      .select('*')
-      .order('categoria', { ascending: true })
-      .order('id_clausula', { ascending: true });
+    if (!isSupabaseConfigured) return;
+    try {
+      const supabase = getSupabaseClient();
+      const { data, error } = await supabase
+        .from('negotiation_terms')
+        .select('*')
+        .order('id_clausula', { ascending: true });
 
-    if (error) {
-      setBannerError(error.message);
-      setTerms(INITIAL_DEMO_TERMS);
-    } else {
-      const rows = (data as NegotiationTerm[]) ?? [];
-      setTerms(rows.length > 0 ? rows : INITIAL_DEMO_TERMS);
+      if (error) {
+        setBannerError(error.message);
+      } else {
+        const rows = (data as NegotiationTerm[]) ?? [];
+        if (rows.length > 0) {
+          setTerms(rows);
+          try {
+            window.sessionStorage.setItem(TERMS_CACHE_KEY, JSON.stringify(rows));
+          } catch {
+            // ignore storage quota
+          }
+        }
+      }
+    } catch {
+      // keep instant cached/default clauses visible
     }
-    setLoading(false);
   }, []);
 
   useEffect(() => {
     loadTerms();
   }, [loadTerms]);
+
+  // Direct deep-link selection via URL hash (e.g. #CL-PAT-01, #CL-ROY-01, #CL-SAL-01, #CL-TER-01)
+  useEffect(() => {
+    const applyHash = () => {
+      const rawHash = decodeURIComponent(window.location.hash.replace(/^#/, '')).trim();
+      if (!rawHash) {
+        setActiveTermId(null);
+        return;
+      }
+      const match = terms.find(
+        (item) =>
+          item.id_clausula.toLowerCase() === rawHash.toLowerCase() ||
+          item.categoria.toLowerCase() === rawHash.toLowerCase() ||
+          item.id === rawHash
+      );
+      if (match) {
+        enteredFromBoardRef.current = false;
+        setEditingId(null);
+        setActiveTermId(match.id);
+      }
+    };
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, [terms]);
 
   const startEditing = (term: NegotiationTerm) => {
     if (term.locked_at) return;
@@ -302,7 +355,7 @@ export default function NegotiationBoardPage() {
         if (decision === 'aceptado') {
           const { data, error } = await supabase.rpc('approve_negotiation_term', {
             p_term_id: term.id,
-            p_note: 'Aprobación registrada desde Tablero de Negociación',
+            p_note: 'Aprobación registrada desde Cláusulas',
           });
           if (error) throw new Error(error.message);
           if (data) {
@@ -512,149 +565,270 @@ export default function NegotiationBoardPage() {
     }
   };
 
-  const visibleTerms =
-    filterCat === 'Todas' ? terms : terms.filter((term) => term.categoria === filterCat);
+  const activeIdx = activeTermId ? terms.findIndex((t) => t.id === activeTermId) : -1;
+  const activeTerm = activeIdx >= 0 ? terms[activeIdx] : null;
 
-  const sealedCount = terms.filter((t) => Boolean(t.locked_at)).length;
+  const stepClause = useCallback(
+    (delta: number) => {
+      if (terms.length <= 1) return;
+      setEditingId(null);
+      setActiveTermId((currId) => {
+        const idx = currId ? terms.findIndex((t) => t.id === currId) : -1;
+        if (idx < 0) return currId;
+        const nextIdx = (idx + delta + terms.length) % terms.length;
+        return terms[nextIdx]?.id ?? currId;
+      });
+    },
+    [terms]
+  );
+
+  // Keyboard navigation while viewing a clause (ArrowLeft/ArrowRight to step, Escape to return)
+  useEffect(() => {
+    if (!activeTerm || selectedDeed || showNewModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepClause(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepClause(-1);
+      } else if (e.key === 'Escape') {
+        setEditingId(null);
+        setActiveTermId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeTerm, selectedDeed, showNewModal, stepClause]);
+
+  const handleClauseWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (terms.length <= 1 || editingId) return;
+    const horizDelta =
+      Math.abs(e.deltaX) > Math.abs(e.deltaY)
+        ? e.deltaX
+        : e.shiftKey
+          ? e.deltaY
+          : 0;
+    if (Math.abs(horizDelta) < 28) return;
+
+    const now = Date.now();
+    if (now - lastWheelNavRef.current < 420) return;
+    lastWheelNavRef.current = now;
+    stepClause(horizDelta > 0 ? 1 : -1);
+  };
+
+  const handleClauseTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (editingId) return;
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleClauseTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (editingId || !touchStartRef.current) return;
+    const touch = e.changedTouches[0];
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!touch) return;
+
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      stepClause(dx < 0 ? 1 : -1);
+    }
+  };
 
   return (
-    <AppShell>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Tablero de Términos de Negociación
-            </h1>
-            <p className="text-xs text-neutral-600 dark:text-neutral-200 mt-0.5">
-              Matriz estructurada de cláusulas comerciales iCLOM con sello criptográfico bilateral SHA-256
-            </p>
-          </div>
-
-          {canActExecutive && (
-            <button
-              onClick={() => setShowNewModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold cursor-pointer self-start"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Nueva Cláusula</span>
-            </button>
-          )}
-        </div>
-
-        {/* Summary KPI Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="apple-card rounded-2xl p-4 flex items-center justify-between">
-            <div>
-              <div className="text-xs text-neutral-500">Cláusulas Activas</div>
-              <div className="text-xl font-semibold mt-0.5">{terms.length}</div>
-            </div>
-            <ClipboardCheck className="w-5 h-5 text-blue-500" />
-          </div>
-          <div className="apple-card rounded-2xl p-4 flex items-center justify-between">
-            <div>
-              <div className="text-xs text-neutral-500">Actas Selladas (SHA-256)</div>
-              <div className="text-xl font-semibold mt-0.5 text-emerald-500">{sealedCount}</div>
-            </div>
-            <ShieldCheck className="w-5 h-5 text-emerald-500" />
-          </div>
-          <div className="apple-card rounded-2xl p-4 flex items-center justify-between">
-            <div>
-              <div className="text-xs text-neutral-500">Pendientes de Acuerdo</div>
-              <div className="text-xl font-semibold mt-0.5 text-amber-500">
-                {terms.length - sealedCount}
-              </div>
-            </div>
-            <Clock className="w-5 h-5 text-amber-500" />
-          </div>
-        </div>
-
+    <AppShell
+      onBack={
+        activeTerm && enteredFromBoardRef.current
+          ? () => {
+              enteredFromBoardRef.current = false;
+              setEditingId(null);
+              setActiveTermId(null);
+              if (typeof window !== 'undefined' && window.location.hash) {
+                window.history.replaceState(null, '', '/negotiation-board');
+              }
+            }
+          : undefined
+      }
+      disableModuleSwipe={Boolean(activeTerm)}
+    >
+      <div className="space-y-5">
         {bannerError && (
           <div className="px-4 py-3 rounded-2xl bg-red-500/10 border border-red-500/20 text-xs text-red-500">
             {bannerError}
           </div>
         )}
 
-        {/* Category filter tabs */}
-        <div className="inline-flex flex-wrap p-1 rounded-2xl bg-black/6 dark:bg-white/8 gap-1">
-          {(['Todas', ...CATEGORIES] as const).map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setFilterCat(cat)}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                filterCat === cat
-                  ? 'bg-white dark:bg-[#242427] text-neutral-900 dark:text-white shadow-sm'
-                  : 'text-neutral-600 dark:text-neutral-200'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+        {!activeTerm ? (
+          /* BOARD VIEW: Only Clause Buttons */
+          <div className="space-y-5">
+            <div className="flex items-center justify-between gap-4">
+              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white truncate">
+                Cláusulas
+              </h1>
 
-        {/* Clauses Matrix */}
-        {loading ? (
-          <div className="apple-card rounded-3xl p-8 text-center text-xs text-neutral-500">
-            Cargando matriz de términos...
+              {canActExecutive && (
+                <button
+                  type="button"
+                  onClick={() => setShowNewModal(true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-900 dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-neutral-900 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Nueva Cláusula</span>
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {terms.map((term, idx) => {
+                const isLocked = Boolean(term.locked_at);
+                const clauseNumber = CLAUSE_NUMBER_BY_CODE[term.id_clausula] ?? String(idx + 1);
+                const statusColor =
+                  term.estado === 'aceptado'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : term.estado === 'rechazado'
+                      ? 'text-red-500'
+                      : 'text-amber-600 dark:text-amber-400';
+
+                return (
+                  <button
+                    key={term.id}
+                    type="button"
+                    onClick={() => {
+                      enteredFromBoardRef.current = true;
+                      setEditingId(null);
+                      setActiveTermId(term.id);
+                    }}
+                    className={`group apple-card text-left rounded-3xl p-5 sm:p-6 border transition-all duration-150 hover:scale-[1.01] active:scale-[0.99] cursor-pointer flex items-center justify-between gap-4 ${
+                      isLocked
+                        ? 'border-emerald-500/35 hover:border-emerald-500/55'
+                        : 'border-black/8 dark:border-white/10 hover:border-black/20 dark:hover:border-white/25'
+                    }`}
+                  >
+                    <div className="min-w-0 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                        <span className="font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100">
+                          {clauseNumber}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">{term.id_clausula}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className={`inline-flex items-center gap-1 font-semibold uppercase ${statusColor}`}>
+                          {isLocked && <Lock className="w-3 h-3" />}
+                          {term.estado}
+                        </span>
+                      </div>
+
+                      <h2 className="text-base font-semibold tracking-tight text-neutral-950 dark:text-white leading-snug">
+                        {clauseNumber}. {term.titulo}
+                      </h2>
+                    </div>
+
+                    <ChevronRight className="w-5 h-5 text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white transition-transform group-hover:translate-x-0.5 shrink-0" />
+                  </button>
+                );
+              })}
+            </div>
           </div>
         ) : (
-          <div className="space-y-4">
-            {visibleTerms.map((term) => {
-              const isLocked = Boolean(term.locked_at);
-              const isEditing = editingId === term.id;
-              const isBusy = busyId === term.id;
-              const showHist = Boolean(expandedHistory[term.id]);
+          /* SINGLE CLAUSE DETAIL VIEW WITH LATERAL SCROLL/SWIPE */
+          (() => {
+            const term = activeTerm;
+            const isLocked = Boolean(term.locked_at);
+            const isEditing = editingId === term.id;
+            const isBusy = busyId === term.id;
+            const showHist = Boolean(expandedHistory[term.id]);
+            const clauseNumber = CLAUSE_NUMBER_BY_CODE[term.id_clausula] ?? String(activeIdx + 1);
 
-              return (
+            return (
+              <div
+                onWheel={handleClauseWheel}
+                onTouchStart={handleClauseTouchStart}
+                onTouchEnd={handleClauseTouchEnd}
+                className="space-y-4"
+              >
+                {/* Clause Position & Prev/Next Controls */}
+                {terms.length > 1 && (
+                  <div className="flex items-center justify-end gap-2">
+                    <span className="text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                      {activeIdx + 1} / {terms.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => stepClause(-1)}
+                      aria-label="Cláusula anterior"
+                      className="p-2 rounded-full bg-black/6 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-neutral-900 dark:text-white transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => stepClause(1)}
+                      aria-label="Cláusula siguiente"
+                      className="p-2 rounded-full bg-black/6 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-neutral-900 dark:text-white transition-colors cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
+
+                {/* Focused Clause Card */}
                 <article
                   key={term.id}
-                  className={`apple-card rounded-3xl p-5 sm:p-6 space-y-4 border ${
-                    isLocked ? 'border-emerald-500/35' : 'border-transparent'
+                  className={`apple-card rounded-3xl p-5 sm:p-7 space-y-5 border animate-appear ${
+                    isLocked ? 'border-emerald-500/35' : 'border-black/8 dark:border-white/10'
                   }`}
                 >
                   {/* Clause Header */}
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2.5 py-0.5 rounded-md bg-black/8 dark:bg-white/10 font-mono text-[11px] font-semibold">
+                  <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
+                        <span className="font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100">
                           {term.id_clausula}
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-blue-500/12 text-blue-600 dark:text-blue-400 text-[11px] font-semibold">
-                          {term.categoria}
-                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{CATEGORY_LABELS[term.categoria] ?? term.categoria}</span>
+                        <span aria-hidden="true">·</span>
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 ${
+                          className={`inline-flex items-center gap-1 font-semibold uppercase ${
                             term.estado === 'aceptado'
-                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                              ? 'text-emerald-600 dark:text-emerald-400'
                               : term.estado === 'rechazado'
-                                ? 'bg-red-500/15 text-red-500'
-                                : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                                ? 'text-red-500'
+                                : 'text-amber-600 dark:text-amber-400'
                           }`}
                         >
                           {isLocked && <Lock className="w-3 h-3" />}
-                          {term.estado.toUpperCase()}
+                          {term.estado}
                         </span>
                       </div>
-                      <h2 className="text-base font-semibold tracking-tight">{term.titulo}</h2>
+                      <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+                        {clauseNumber}. {term.titulo}
+                      </h2>
                     </div>
 
-                    {/* Bilateral Approval Badges */}
-                    <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    {/* Bilateral Approval Status */}
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs shrink-0">
                       <span
-                        className={`px-2.5 py-1 rounded-full font-medium inline-flex items-center gap-1 ${
+                        className={`inline-flex items-center gap-1 font-medium ${
                           term.aprobado_titular
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                            : 'bg-black/5 dark:bg-white/8 text-neutral-500'
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-neutral-500 dark:text-neutral-400'
                         }`}
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         Titular: {term.aprobado_titular ? 'Aprobado' : 'Pendiente'}
                       </span>
+                      <span aria-hidden="true" className="text-neutral-400">·</span>
                       <span
-                        className={`px-2.5 py-1 rounded-full font-medium inline-flex items-center gap-1 ${
+                        className={`inline-flex items-center gap-1 font-medium ${
                           term.aprobado_inversor
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                            : 'bg-black/5 dark:bg-white/8 text-neutral-500'
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-neutral-500 dark:text-neutral-400'
                         }`}
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
@@ -666,36 +840,36 @@ export default function NegotiationBoardPage() {
                   {/* Side-by-side Proposals */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="p-4 rounded-2xl bg-black/4 dark:bg-white/5 space-y-1.5">
-                      <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                      <div className="text-xs font-semibold text-blue-600 dark:text-blue-400">
                         Propuesta Titular (iCLOM)
                       </div>
                       {isEditing ? (
                         <textarea
-                          rows={3}
+                          rows={4}
                           value={draftTitular}
                           onChange={(e) => setDraftTitular(e.target.value)}
                           className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1c1c1e] border border-black/10 dark:border-white/15 text-xs outline-none"
                         />
                       ) : (
-                        <p className="text-xs leading-relaxed text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap">
+                        <p className="text-sm leading-relaxed text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap">
                           {term.propuesta_titular || 'Sin propuesta registrada'}
                         </p>
                       )}
                     </div>
 
                     <div className="p-4 rounded-2xl bg-black/4 dark:bg-white/5 space-y-1.5">
-                      <div className="text-[11px] font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+                      <div className="text-xs font-semibold text-purple-600 dark:text-purple-400">
                         Contrapropuesta Inversor (China)
                       </div>
                       {isEditing ? (
                         <textarea
-                          rows={3}
+                          rows={4}
                           value={draftInversor}
                           onChange={(e) => setDraftInversor(e.target.value)}
                           className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1c1c1e] border border-black/10 dark:border-white/15 text-xs outline-none"
                         />
                       ) : (
-                        <p className="text-xs leading-relaxed text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap">
+                        <p className="text-sm leading-relaxed text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap">
                           {term.contrapropuesta_inversor || 'Sin contrapropuesta registrada'}
                         </p>
                       )}
@@ -715,6 +889,7 @@ export default function NegotiationBoardPage() {
                         </div>
                       </div>
                       <button
+                        type="button"
                         onClick={() => setSelectedDeed(term)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold cursor-pointer shrink-0 self-start sm:self-auto"
                       >
@@ -725,8 +900,9 @@ export default function NegotiationBoardPage() {
                   )}
 
                   {/* Actions Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-black/6 dark:border-white/8">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-black/6 dark:border-white/8">
                     <button
+                      type="button"
                       onClick={() =>
                         setExpandedHistory((prev) => ({
                           ...prev,
@@ -744,15 +920,17 @@ export default function NegotiationBoardPage() {
                         {isEditing ? (
                           <>
                             <button
+                              type="button"
                               onClick={() => setEditingId(null)}
-                              className="px-3 py-1.5 rounded-full bg-black/6 dark:bg-white/10 text-xs font-medium cursor-pointer"
+                              className="px-3.5 py-2 rounded-full bg-black/6 dark:bg-white/10 text-xs font-medium cursor-pointer"
                             >
                               Cancelar
                             </button>
                             <button
+                              type="button"
                               disabled={isBusy}
                               onClick={() => saveProposalEdit(term)}
-                              className="px-3.5 py-1.5 rounded-full bg-blue-600 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                              className="px-4 py-2 rounded-full bg-blue-600 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
                             >
                               Guardar Cambios
                             </button>
@@ -760,32 +938,36 @@ export default function NegotiationBoardPage() {
                         ) : (
                           <>
                             <button
+                              type="button"
                               onClick={() => startEditing(term)}
-                              className="px-3.5 py-1.5 rounded-full bg-black/6 dark:bg-white/10 text-xs font-medium cursor-pointer"
+                              className="px-4 py-2 rounded-full bg-black/6 dark:bg-white/10 text-xs font-medium cursor-pointer"
                             >
                               Editar Propuestas
                             </button>
                             <button
+                              type="button"
                               disabled={isBusy}
                               onClick={() => handleDecision(term, 'rechazado')}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-red-500/12 text-red-500 hover:bg-red-500/20 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-red-500/12 text-red-500 hover:bg-red-500/20 text-xs font-semibold cursor-pointer disabled:opacity-50"
                             >
                               <XCircle className="w-3.5 h-3.5" />
                               Rechazar
                             </button>
                             <button
+                              type="button"
                               disabled={isBusy}
                               onClick={() => handleDecision(term, 'aceptado')}
-                              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               Aprobar ({profile?.role === 'owner' ? 'Titular' : 'Inversor'})
                             </button>
                             {!isSupabaseConfigured && term.aprobado_titular && !term.aprobado_inversor && (
                               <button
+                                type="button"
                                 disabled={isBusy}
                                 onClick={() => handleDecision(term, 'aceptado', true)}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-blue-600 text-white text-xs font-semibold cursor-pointer"
+                                className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-blue-600 text-white text-xs font-semibold cursor-pointer"
                               >
                                 <ShieldCheck className="w-3.5 h-3.5" />
                                 Sellar como Inversor (Demo SHA-256)
@@ -799,7 +981,7 @@ export default function NegotiationBoardPage() {
 
                   {/* JSONB Change History Timeline */}
                   {showHist && (
-                    <div className="pt-2 space-y-2 border-t border-black/6 dark:border-white/8">
+                    <div className="pt-3 space-y-2 border-t border-black/6 dark:border-white/8">
                       {!term.historial_cambios || term.historial_cambios.length === 0 ? (
                         <div className="text-xs text-neutral-500">Sin registros en el historial.</div>
                       ) : (
@@ -815,7 +997,7 @@ export default function NegotiationBoardPage() {
                               </span>{' '}
                               — {h.note || h.action}
                             </div>
-                            <span className="text-[11px] text-neutral-500" suppressHydrationWarning>
+                            <span className="text-[11px] text-neutral-500 font-mono tabular-nums" suppressHydrationWarning>
                               {new Date(h.timestamp).toLocaleString()}
                             </span>
                           </div>
@@ -824,9 +1006,34 @@ export default function NegotiationBoardPage() {
                     </div>
                   )}
                 </article>
-              );
-            })}
-          </div>
+
+                {/* Clause Step Indicator Dots */}
+                {terms.length > 1 && (
+                  <div className="flex items-center justify-center gap-1.5 pt-1">
+                    {terms.map((item) => {
+                      const isCurr = item.id === term.id;
+                      return (
+                        <button
+                          key={`dot-${item.id}`}
+                          type="button"
+                          onClick={() => {
+                            setEditingId(null);
+                            setActiveTermId(item.id);
+                          }}
+                          aria-label={`${item.id_clausula}: ${item.titulo}`}
+                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                            isCurr
+                              ? 'w-6 bg-neutral-900 dark:bg-white'
+                              : 'w-1.5 bg-neutral-400/45 hover:bg-neutral-500'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })()
         )}
       </div>
 
@@ -888,7 +1095,7 @@ export default function NegotiationBoardPage() {
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
-                      {c}
+                      {CATEGORY_LABELS[c]}
                     </option>
                   ))}
                 </select>

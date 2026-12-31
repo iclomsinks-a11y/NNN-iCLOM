@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  ArrowLeft,
   ChevronDown,
   ClipboardCheck,
   ExternalLink,
@@ -11,9 +12,9 @@ import {
   FolderLock,
   GitBranch,
   Globe,
+  Home,
   LayoutDashboard,
   LogOut,
-  Menu,
   MessageSquare,
   Moon,
   Scale,
@@ -29,6 +30,7 @@ import { useI18n } from '@/contexts/I18nContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import dynamic from 'next/dynamic';
 import { IclomLogo } from '@/components/IclomLogo';
+import { HeaderPartnerLogos } from '@/components/IclomBrandMarks';
 import { ENGINEERING_SECTIONS } from '@/data/engineeringSections';
 
 const VaultSchemaModal = dynamic(
@@ -54,9 +56,21 @@ interface NavItemConfig {
 export function AppShell({
   children,
   obsidianHome = false,
+  hideHeader = false,
+  hideFooter = false,
+  backHref,
+  onBack,
+  backLabel = 'Volver',
+  disableModuleSwipe = false,
 }: {
   children: React.ReactNode;
   obsidianHome?: boolean;
+  hideHeader?: boolean;
+  hideFooter?: boolean;
+  backHref?: string;
+  onBack?: () => void;
+  backLabel?: string;
+  disableModuleSwipe?: boolean;
 }) {
   const { session, profile, profileError, hasRdAccess, loading, refreshProfile, signOut } = useAuth();
   const { t } = useI18n();
@@ -66,10 +80,203 @@ export function AppShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [schemaOpen, setSchemaOpen] = useState(false);
   const [expandedNav, setExpandedNav] = useState<Record<string, boolean>>({});
+  const [headerHidden, setHeaderHidden] = useState(false);
+
+  const lastScrollYRef = useRef<number>(0);
+  const lastWheelSwitchRef = useRef<number>(0);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const handleSignOut = async () => {
     await signOut();
     router.replace('/login');
+  };
+
+  // Auto-hide header on scroll down (window or inner scrollable container), reveal on scroll up / top
+  useEffect(() => {
+    if (hideHeader) {
+      setHeaderHidden(false);
+      return;
+    }
+
+    lastScrollYRef.current = window.scrollY;
+
+    const handleScrollEvent = (ev: Event) => {
+      const target = ev.target;
+      let currentY = window.scrollY;
+      if (target instanceof HTMLElement && target !== document.documentElement && target !== document.body) {
+        currentY = target.scrollTop;
+      }
+
+      const prevY = lastScrollYRef.current;
+      const delta = currentY - prevY;
+      lastScrollYRef.current = currentY;
+
+      if (currentY <= 16) {
+        setHeaderHidden(false);
+      } else if (delta > 3 && currentY > 24) {
+        setHeaderHidden(true);
+      } else if (delta < -6) {
+        setHeaderHidden(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScrollEvent, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener('scroll', handleScrollEvent, { capture: true });
+    };
+  }, [hideHeader, pathname]);
+
+  // Reset header visibility when changing routes
+  useEffect(() => {
+    setHeaderHidden(false);
+    lastScrollYRef.current = 0;
+  }, [pathname]);
+
+  const moduleRoutes = useMemo(() => {
+    const base = [
+      '/chat',
+      '/negotiation-board',
+      '/vault/negotiation',
+      '/vault/legal',
+      '/vault/engineering',
+    ];
+    if (hasRdAccess) {
+      base.push('/vault/rd');
+    }
+    return base;
+  }, [hasRdAccess]);
+
+  // Proactively prefetch (and pre-compile in dev) all module routes so submenu navigation is instant
+  useEffect(() => {
+    if (!session || !profile) return;
+    const routesToWarm = [
+      ...moduleRoutes,
+      ...(profile.role === 'owner' ? ['/vault/negotiation/dossier'] : []),
+    ];
+
+    routesToWarm.forEach((route) => {
+      try {
+        router.prefetch(route);
+      } catch {
+        // ignore prefetch errors
+      }
+    });
+
+    if (process.env.NODE_ENV !== 'development' || typeof window === 'undefined') return;
+    const win = window as Window & { __iclomRoutesPrewarmed?: boolean };
+    if (win.__iclomRoutesPrewarmed) return;
+    win.__iclomRoutesPrewarmed = true;
+
+    let cancelled = false;
+    const timers: number[] = [];
+    routesToWarm.forEach((route, idx) => {
+      if (route === pathname) return;
+      const timer = window.setTimeout(() => {
+        if (cancelled) return;
+        fetch(route, { headers: { Accept: 'text/html' }, cache: 'no-store' }).catch(() => {
+          // silent background warmup
+        });
+      }, 900 + idx * 450);
+      timers.push(timer);
+    });
+
+    return () => {
+      cancelled = true;
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [session, profile, moduleRoutes, router, pathname]);
+
+  const stepModuleRoute = useCallback(
+    (delta: number) => {
+      if (!pathname || moduleRoutes.length <= 1) return;
+      const currentIdx = moduleRoutes.findIndex(
+        (route) => pathname === route || pathname.startsWith(`${route}/`)
+      );
+      if (currentIdx < 0) return;
+      const nextIdx = (currentIdx + delta + moduleRoutes.length) % moduleRoutes.length;
+      const nextRoute = moduleRoutes[nextIdx];
+      if (nextRoute && nextRoute !== pathname) {
+        router.push(nextRoute);
+      }
+    },
+    [pathname, moduleRoutes, router]
+  );
+
+  const isHorizontalScrollableAncestor = (el: EventTarget | null): boolean => {
+    let node = el instanceof HTMLElement ? el : null;
+    while (node && node !== document.body) {
+      const style = window.getComputedStyle(node);
+      if (
+        (style.overflowX === 'auto' || style.overflowX === 'scroll') &&
+        node.scrollWidth > node.clientWidth + 8
+      ) {
+        return true;
+      }
+      node = node.parentElement;
+    }
+    return false;
+  };
+
+  const handleShellWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (disableModuleSwipe || schemaOpen || mobileOpen || pathname === '/') return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'CANVAS') return;
+    if (isHorizontalScrollableAncestor(e.target)) return;
+
+    const horizDelta =
+      Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.25
+        ? e.deltaX
+        : e.shiftKey
+          ? e.deltaY
+          : 0;
+    if (Math.abs(horizDelta) < 34) return;
+
+    const now = Date.now();
+    if (now - lastWheelSwitchRef.current < 550) return;
+    lastWheelSwitchRef.current = now;
+    stepModuleRoute(horizDelta > 0 ? 1 : -1);
+  };
+
+  const handleShellTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (disableModuleSwipe || schemaOpen || mobileOpen || pathname === '/') return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'CANVAS') return;
+    const touch = e.touches[0];
+    if (!touch) return;
+    swipeStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleShellTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (disableModuleSwipe || schemaOpen || mobileOpen || pathname === '/' || !swipeStartRef.current) {
+      swipeStartRef.current = null;
+      return;
+    }
+    const touch = e.changedTouches[0];
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!touch) return;
+
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) >= 64 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      stepModuleRoute(dx < 0 ? 1 : -1);
+    }
+  };
+
+  const handleDefaultBack = () => {
+    if (onBack) {
+      onBack();
+      return;
+    }
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+      return;
+    }
+    if (backHref) {
+      router.push(backHref);
+      return;
+    }
+    router.push('/?deck=1');
   };
 
   useEffect(() => {
@@ -122,14 +329,14 @@ export function AppShell({
       },
       {
         href: '/negotiation-board',
-        label: 'Tablero de Términos',
+        label: 'Cláusulas',
         icon: ClipboardCheck,
         visible: true,
         branches: [
-          { label: 'Patente', href: '/negotiation-board' },
-          { label: 'Royalties', href: '/negotiation-board' },
-          { label: 'Salario', href: '/negotiation-board' },
-          { label: 'Territorialidad', href: '/negotiation-board' },
+          { code: '1', label: 'Patentes', href: '/negotiation-board#CL-PAT-01' },
+          { code: '2', label: 'Royalties', href: '/negotiation-board#CL-ROY-01' },
+          { code: '3', label: 'Dirección técnica y knowhow', href: '/negotiation-board#CL-SAL-01' },
+          { code: '4', label: 'Ámbito, facultades y arbitraje', href: '/negotiation-board#CL-TER-01' },
         ],
       },
       {
@@ -396,20 +603,89 @@ export function AppShell({
     </>
   );
 
+  const renderActionFooter = (isObsidian: boolean) => (
+    <footer
+      className={`sticky bottom-0 z-30 w-full shrink-0 px-2.5 sm:px-5 py-2 sm:py-2.5 border-t ${
+        isObsidian
+          ? 'bg-black/95 backdrop-blur-md border-white/12'
+          : 'apple-glass border-black/10 dark:border-white/10'
+      }`}
+    >
+      <div className="flex items-stretch gap-2 w-full max-w-7xl mx-auto">
+        {/* 10% Left: Home button (la casita) */}
+        <Link
+          href="/?deck=1"
+          onClick={() => {
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('iclom:go-home'));
+            }
+          }}
+          aria-label="Inicio"
+          title="Inicio"
+          className={`w-[10%] min-w-[46px] shrink-0 h-12 sm:h-14 rounded-2xl flex items-center justify-center transition-colors ${
+            isObsidian
+              ? 'bg-white/[0.08] hover:bg-white/[0.16] border border-white/14 text-white'
+              : 'bg-black/6 dark:bg-white/10 hover:bg-black/12 dark:hover:bg-white/16 text-neutral-900 dark:text-white'
+          }`}
+        >
+          <Home className="w-5 h-5 sm:w-6 sm:h-6" />
+        </Link>
+
+        {/* 80% Centered: Big Back (Volver) button — always returns to the previous screen */}
+        <button
+          type="button"
+          onClick={handleDefaultBack}
+          className={`flex-1 h-12 sm:h-14 rounded-2xl flex items-center justify-center gap-2.5 text-sm sm:text-base font-semibold tracking-tight transition-colors cursor-pointer ${
+            isObsidian
+              ? 'bg-white text-black hover:bg-neutral-200'
+              : 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200'
+          }`}
+        >
+          <ArrowLeft className="w-5 h-5 shrink-0" />
+          <span>{backLabel}</span>
+        </button>
+
+        {/* 10% Right: MAP button */}
+        <button
+          type="button"
+          onClick={() => setSchemaOpen(true)}
+          aria-label="MAP"
+          title="MAP"
+          className={`w-[10%] min-w-[46px] shrink-0 h-12 sm:h-14 rounded-2xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+            isObsidian
+              ? 'bg-white/[0.08] hover:bg-white/[0.16] border border-white/14 text-white'
+              : 'bg-black/6 dark:bg-white/10 hover:bg-black/12 dark:hover:bg-white/16 text-neutral-900 dark:text-white'
+          }`}
+        >
+          <GitBranch className="w-4 h-4 shrink-0" />
+          <span>MAP</span>
+        </button>
+      </div>
+    </footer>
+  );
+
   if (obsidianHome) {
     return (
-      <div className="dark min-h-[100dvh] bg-black text-white relative overflow-x-hidden flex flex-col">
-        {/* Minimal floating top controls on pure black (Esquema only) */}
-        <header className="fixed top-0 inset-x-0 z-30 h-16 px-4 sm:px-6 flex items-center justify-end pointer-events-none">
-          <button
-            type="button"
-            onClick={() => setSchemaOpen(true)}
-            className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#141418]/90 hover:bg-[#1f1f26] border border-white/14 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+      <div
+        onWheel={handleShellWheel}
+        onTouchStart={handleShellTouchStart}
+        onTouchEnd={handleShellTouchEnd}
+        className="dark min-h-[100dvh] bg-black text-white relative overflow-x-hidden flex flex-col"
+      >
+        {/* Header: ONLY 2x company icons, auto-hides on scroll */}
+        {!hideHeader && (
+          <header
+            className={`sticky top-0 z-30 h-20 sm:h-24 px-4 sm:px-6 bg-black/95 backdrop-blur-md border-b border-white/10 flex items-center justify-center shrink-0 transition-all duration-300 ease-out ${
+              headerHidden
+                ? '-translate-y-full opacity-0 pointer-events-none'
+                : 'translate-y-0 opacity-100'
+            }`}
           >
-            <GitBranch className="w-3.5 h-3.5" />
-            <span>MAP</span>
-          </button>
-        </header>
+            <Link href="/?deck=1" aria-label="HUIDER · iCLOM" className="flex items-center justify-center">
+              <HeaderPartnerLogos variant="obsidian" size="xl" />
+            </Link>
+          </header>
+        )}
 
         {/* Universal Obsidian Drawer */}
         {mobileOpen && (
@@ -420,10 +696,7 @@ export function AppShell({
             />
             <div className="relative w-80 max-w-[86vw] bg-[#0b0b0d] border-r border-white/12 h-full flex flex-col p-4 animate-appear shadow-2xl text-white">
               <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                <div className="flex items-center gap-2.5">
-                  <IclomLogo size="sm" />
-                  <span className="font-semibold text-sm tracking-tight">{t.brand}</span>
-                </div>
+                <HeaderPartnerLogos variant="obsidian" size="sm" />
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
@@ -452,7 +725,9 @@ export function AppShell({
           </div>
         )}
 
-        <main className="flex-1 flex flex-col w-full">{children}</main>
+        <main className="flex-1 flex flex-col w-full min-h-0">{children}</main>
+
+        {!hideFooter && renderActionFooter(true)}
 
         {schemaOpen && (
           <VaultSchemaModal
@@ -466,15 +741,18 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen flex bg-[#f5f5f7] dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-[#f5f5f7]">
+    <div
+      onWheel={handleShellWheel}
+      onTouchStart={handleShellTouchStart}
+      onTouchEnd={handleShellTouchEnd}
+      className="min-h-[100dvh] flex bg-[#f5f5f7] dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-[#f5f5f7]"
+    >
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 border-r border-black/8 dark:border-white/10 apple-glass z-30">
-        <div className="px-6 py-5 flex items-center gap-3 border-b border-black/8 dark:border-white/10">
-          <IclomLogo size="md" />
-          <div className="min-w-0">
-            <div className="font-semibold tracking-tight text-sm truncate">{t.brand}</div>
-            <div className="text-[13px] text-neutral-600 dark:text-neutral-200 truncate">{t.brandSub}</div>
-          </div>
+        <div className="px-5 py-4 flex items-center justify-center border-b border-black/8 dark:border-white/10">
+          <Link href="/?deck=1" aria-label="HUIDER & iCLOM">
+            <HeaderPartnerLogos variant="adaptive" size="sm" />
+          </Link>
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">{renderNavList(false)}</nav>
@@ -502,101 +780,53 @@ export function AppShell({
             </div>
           </div>
 
-          <button
-            onClick={handleSignOut}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/8 transition-colors cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            {t.signOut}
-          </button>
-        </div>
-      </aside>
-
-      {/* Mobile Hamburger Drawer with Expandable Schema Branches */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="relative w-76 max-w-[86vw] bg-white dark:bg-[#242427] h-full flex flex-col p-4 animate-appear shadow-2xl">
-            <div className="flex items-center justify-between pb-4 border-b border-black/8 dark:border-white/10">
-              <div className="flex items-center gap-2.5">
-                <IclomLogo size="sm" />
-                <span className="font-semibold text-sm">{t.brand}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <nav className="flex-1 py-4 space-y-1 overflow-y-auto">{renderNavList(true)}</nav>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? t.themeLight : t.themeDark}
+              className="p-2 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 transition-colors cursor-pointer shrink-0"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
             <button
               type="button"
               onClick={handleSignOut}
-              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium bg-black/5 dark:bg-white/8 cursor-pointer"
+              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/8 transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               {t.signOut}
             </button>
           </div>
         </div>
-      )}
+      </aside>
 
       {/* Main Content */}
-      <div className="flex-1 lg:pl-72 flex flex-col min-w-0">
-        {/* Top Bar */}
-        <header className="sticky top-0 z-20 h-16 sm:h-[72px] px-4 sm:px-6 border-b border-black/8 dark:border-white/10 apple-glass flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 -ml-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-              aria-label="Menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            <div className="hidden sm:block text-xs sm:text-sm font-medium text-neutral-600 dark:text-neutral-200 truncate max-w-[28vw]">
-              {navItems.find((i) => i.href === pathname)?.label ?? t.brand}
-            </div>
-          </div>
-
-          <Link
-            href="/"
-            aria-label="NNNiCLOM"
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+      <div className="flex-1 lg:pl-72 flex flex-col min-w-0 min-h-[100dvh]">
+        {/* Top Bar: ONLY 2x company icons, auto-hides on scroll */}
+        {!hideHeader && (
+          <header
+            className={`sticky top-0 z-20 h-22 sm:h-28 px-4 sm:px-6 border-b border-black/8 dark:border-white/10 apple-glass flex items-center justify-center transition-all duration-300 ease-out ${
+              headerHidden
+                ? '-translate-y-full opacity-0 pointer-events-none'
+                : 'translate-y-0 opacity-100'
+            }`}
           >
-            <IclomLogo size="xl" />
-          </Link>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setSchemaOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+            <Link
+              href="/?deck=1"
+              aria-label="HUIDER · iCLOM"
+              className="flex items-center justify-center"
             >
-              <GitBranch className="w-3.5 h-3.5" />
-              <span>MAP</span>
-            </button>
-
-            {/* Theme Toggle */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              title={theme === 'dark' ? t.themeLight : t.themeDark}
-              className="p-2 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 transition-colors cursor-pointer"
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-          </div>
-        </header>
+              <HeaderPartnerLogos variant="adaptive" size="xl" />
+            </Link>
+          </header>
+        )}
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto animate-appear">
           {children}
         </main>
+
+        {!hideFooter && renderActionFooter(false)}
       </div>
 
       {schemaOpen && (

@@ -13,13 +13,11 @@ import {
   Lock,
   Plus,
   Search,
-  ShieldCheck,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { Cad3DViewer } from '@/components/Cad3DViewer';
 import { DocumentUploadModal } from '@/components/DocumentUploadModal';
 import { NdaGateBanner } from '@/components/NdaGateBanner';
-import { ProductSectionSelector } from '@/components/ProductSectionSelector';
 import { WatermarkedPdfViewer } from '@/components/WatermarkedPdfViewer';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
@@ -28,7 +26,6 @@ import {
   getEngineeringSection,
   pickText,
 } from '@/data/engineeringSections';
-import type { ProductSectionItem } from '@/data/vaultProductSections';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 import {
   fetchCadReadonlySession,
@@ -46,27 +43,14 @@ function formatBytes(bytes: number): string {
   return `${(bytes / 1048576).toFixed(1)} MB`;
 }
 
-const ENGINEERING_SELECTOR_ITEMS: ProductSectionItem<EngineeringSubsection>[] =
-  ENGINEERING_SECTIONS.map((sec) => ({
-    id: sec.id,
-    code: sec.code,
-    family: sec.family,
-    name: sec.name,
-    shortLabel: sec.shortLabel,
-    subtitle: sec.categoryLabel,
-  }));
-
 export default function EngineeringVaultPage() {
   const { profile } = useAuth();
   const { lang, t } = useI18n();
 
   const [tab, setTab] = useState<EngineeringSubsection>('v1_0');
   const [docs, setDocs] = useState<VaultDocument[]>([]);
-  const [countsBySection, setCountsBySection] = useState<
-    Partial<Record<EngineeringSubsection, number>>
-  >({});
-  const [canUpload, setCanUpload] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [canUpload, setCanUpload] = useState(!isSupabaseConfigured);
+  const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showUpload, setShowUpload] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -77,29 +61,6 @@ export default function EngineeringVaultPage() {
   const ndaCleared = profile ? profile.role === 'owner' || profile.nda_accepted : false;
   const isOwner = profile?.role === 'owner';
   const activeSection = useMemo(() => getEngineeringSection(tab), [tab]);
-
-  const loadSectionCounts = useCallback(async () => {
-    if (!profile || !ndaCleared || !isSupabaseConfigured) {
-      setCountsBySection({});
-      return;
-    }
-    try {
-      const supabase = getSupabaseClient();
-      const { data } = await supabase
-        .from('documents')
-        .select('subsection')
-        .eq('module', 'engineering')
-        .eq('is_latest', true);
-
-      const next: Partial<Record<EngineeringSubsection, number>> = {};
-      for (const row of (data as Array<{ subsection: EngineeringSubsection }>) ?? []) {
-        next[row.subsection] = (next[row.subsection] ?? 0) + 1;
-      }
-      setCountsBySection(next);
-    } catch {
-      setCountsBySection({});
-    }
-  }, [profile, ndaCleared]);
 
   const loadEngineeringDocs = useCallback(
     async (sub: EngineeringSubsection) => {
@@ -154,10 +115,6 @@ export default function EngineeringVaultPage() {
     window.addEventListener('hashchange', applyHash);
     return () => window.removeEventListener('hashchange', applyHash);
   }, []);
-
-  useEffect(() => {
-    loadSectionCounts();
-  }, [loadSectionCounts]);
 
   useEffect(() => {
     setSearchQuery('');
@@ -227,7 +184,6 @@ export default function EngineeringVaultPage() {
 
   const handleUploaded = () => {
     loadEngineeringDocs(tab);
-    loadSectionCounts();
   };
 
   return (
@@ -235,53 +191,15 @@ export default function EngineeringVaultPage() {
       {!ndaCleared ? (
         <NdaGateBanner blocking />
       ) : (
-        <div className="space-y-6">
-          {/* Top Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight">
-                {t.vault.engineering.title}
-              </h1>
-              <p className="text-xs text-neutral-600 dark:text-neutral-300 mt-0.5">
-                {t.vault.engineering.desc}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 self-start shrink-0">
-              <button
-                type="button"
-                onClick={openDemoTitanium3D}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
-              >
-                <Box className="w-4 h-4" />
-                <span>Visor 3D CAD (Demo Titanio)</span>
-              </button>
-
-              {canUpload && (
-                <button
-                  type="button"
-                  onClick={() => setShowUpload(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold cursor-pointer whitespace-nowrap"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>{t.vault.uploadBtn}</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Security notice for CAD & PDF server watermarking */}
-          <div className="apple-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 text-neutral-700 dark:text-neutral-200">
-              <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-              <span>
-                Los PDFs se estampan en el servidor con tu identidad e IP. Los planos STEP/STL se inspeccionan en 3D sin descarga local.
+        <div className="space-y-5">
+          {/* Minimal Heading: Product Version Only */}
+          <div className="flex items-center justify-between gap-4">
+            <h1 className="flex items-baseline gap-2.5 min-w-0 text-xl sm:text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+              <span className="font-mono tabular-nums text-sm sm:text-base text-neutral-500 dark:text-neutral-400 shrink-0">
+                {activeSection.code}
               </span>
-            </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
-              <Lock className="w-3.5 h-3.5" />
-              Subidas TUS Reanudables (&gt;50 MB)
-            </span>
+              <span className="truncate">{activeSection.name}</span>
+            </h1>
           </div>
 
           {actionError && (
@@ -290,30 +208,7 @@ export default function EngineeringVaultPage() {
             </div>
           )}
 
-          {/* Product Line Sections Index: 01 V1.0 -> 11 Full Bath */}
-          <ProductSectionSelector
-            items={ENGINEERING_SELECTOR_ITEMS}
-            selectedId={tab}
-            onSelect={setTab}
-            lang={lang}
-            countsBySection={countsBySection}
-            heading={
-              lang === 'zh'
-                ? '产品线工程目录 (01 V1.0 — 11 Full Bath)'
-                : lang === 'en'
-                  ? 'Product Line Engineering Sections (01 V1.0 — 11 Full Bath)'
-                  : 'Secciones de Producto e Ingeniería (01 V1.0 — 11 Full Bath)'
-            }
-            subheading={
-              lang === 'zh'
-                ? '按产品线与业务模块独立归档技术规范、CAD 3D 模型与加工图纸'
-                : lang === 'en'
-                  ? 'Select any product line or module to review its engineering architecture and CAD/PDF files'
-                  : 'Selecciona cualquier versión o línea de negocio para consultar su alcance técnico y su carpeta de planos y CAD'
-            }
-          />
-
-          {/* Selected Product Engineering Architecture Overview */}
+          {/* Product Card Directly Below Minimal Header */}
           <article
             className={`apple-card ${
               tab === 'stone' ? 'vault-rim-gold-glow' : 'vault-rim-silver'
@@ -420,8 +315,31 @@ export default function EngineeringVaultPage() {
             </div>
           </article>
 
-          {/* Documents Vault for Active Product Section */}
-          <div
+          {/* Primary Actions: Visor 3D + Subir archivo */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={openDemoTitanium3D}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Box className="w-4 h-4" />
+              <span>{lang === 'zh' ? '3D 查看器' : lang === 'en' ? '3D Viewer' : 'Visor 3D'}</span>
+            </button>
+
+            {canUpload && (
+              <button
+                type="button"
+                onClick={() => setShowUpload(true)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-neutral-900 dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-neutral-900 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{t.vault.uploadBtn}</span>
+              </button>
+            )}
+          </div>
+
+          {/* Technical Repository Card at Footer */}
+          <section
             className={`apple-card ${
               tab === 'stone' ? 'vault-rim-gold' : 'vault-rim-silver'
             } rounded-3xl p-5 sm:p-6 space-y-4 transition-all`}
@@ -434,7 +352,7 @@ export default function EngineeringVaultPage() {
                     {lang === 'zh'
                       ? `技术文档库 · ${activeSection.name}`
                       : lang === 'en'
-                        ? `Technical Files · ${activeSection.name}`
+                        ? `Technical Repository · ${activeSection.name}`
                         : `Repositorio Técnico · ${activeSection.name}`}
                   </span>
                 </div>
@@ -452,37 +370,18 @@ export default function EngineeringVaultPage() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {docs.length > 0 && (
-                  <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder={lang === 'zh' ? '筛选图纸...' : 'Filtrar planos...'}
-                      className="pl-8 pr-3 py-1.5 rounded-full bg-black/4 dark:bg-white/8 border border-black/10 dark:border-white/10 text-xs outline-none focus:border-blue-500 w-44"
-                    />
-                  </div>
-                )}
-
-                {canUpload && (
-                  <button
-                    type="button"
-                    onClick={() => setShowUpload(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold cursor-pointer whitespace-nowrap"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>
-                      {lang === 'zh'
-                        ? `上传至 ${activeSection.shortLabel}`
-                        : lang === 'en'
-                          ? `Upload to ${activeSection.shortLabel}`
-                          : `Subir a ${activeSection.shortLabel}`}
-                    </span>
-                  </button>
-                )}
-              </div>
+              {docs.length > 0 && (
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={lang === 'zh' ? '筛选图纸...' : 'Filtrar planos...'}
+                    className="pl-8 pr-3 py-1.5 rounded-full bg-black/4 dark:bg-white/8 border border-black/10 dark:border-white/10 text-xs outline-none focus:border-blue-500 w-44"
+                  />
+                </div>
+              )}
             </div>
 
             {loading ? (
@@ -490,7 +389,7 @@ export default function EngineeringVaultPage() {
                 {t.loading}
               </div>
             ) : filteredDocs.length === 0 ? (
-              <div className="py-10 text-center space-y-3">
+              <div className="py-8 text-center space-y-2">
                 <p className="text-sm font-medium text-neutral-800 dark:text-neutral-100">
                   {docs.length === 0
                     ? lang === 'zh'
@@ -509,34 +408,6 @@ export default function EngineeringVaultPage() {
                       ? 'Upload .STEP, .STL, .IGES, .SLDPRT/.SLDASM assemblies and watermarked .PDF drawings directly to this product section.'
                       : 'Sube aquí planos .PDF con marca de agua y ensamblajes 3D (.STEP, .STL, .IGES, .SLDPRT/.SLDASM, .DXF) específicos de esta línea.'}
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                  {canUpload && (
-                    <button
-                      type="button"
-                      onClick={() => setShowUpload(true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>
-                        {lang === 'zh'
-                          ? '上传首批技术文件'
-                          : lang === 'en'
-                            ? 'Upload first technical file'
-                            : 'Añadir primer plano o CAD'}
-                      </span>
-                    </button>
-                  )}
-                  {activeSection.supportsTitanium3DDemo && (
-                    <button
-                      type="button"
-                      onClick={openDemoTitanium3D}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-xs font-semibold cursor-pointer hover:bg-blue-500/25"
-                    >
-                      <Box className="w-3.5 h-3.5" />
-                      <span>Abrir ensamblaje 3D Titanio (solo lectura)</span>
-                    </button>
-                  )}
-                </div>
               </div>
             ) : (
               <div className="divide-y divide-black/6 dark:divide-white/8">
@@ -644,7 +515,7 @@ export default function EngineeringVaultPage() {
                 })}
               </div>
             )}
-          </div>
+          </section>
         </div>
       )}
 

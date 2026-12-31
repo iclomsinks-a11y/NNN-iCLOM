@@ -87,17 +87,17 @@ export function VaultSchemaModal({ role, hasRdAccess, onClose }: VaultSchemaModa
     },
     {
       id: 'board',
-      title: 'Tablero de Términos',
+      title: 'Cláusulas',
       desc: 'Cláusulas bilaterales con sello SHA-256.',
       rimClass: 'vault-rim-green',
       iconClass: 'text-emerald-600 dark:text-emerald-300',
       icon: ClipboardCheck,
       visible: true,
       leaves: [
-        { title: 'Patente' },
-        { title: 'Royalties' },
-        { title: 'Salario' },
-        { title: 'Territorialidad' },
+        { code: '1', title: 'Patentes' },
+        { code: '2', title: 'Royalties' },
+        { code: '3', title: 'Dirección técnica y knowhow' },
+        { code: '4', title: 'Ámbito, facultades y arbitraje' },
       ],
     },
     {

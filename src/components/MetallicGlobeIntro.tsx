@@ -10,6 +10,8 @@ import countriesAtlas from 'world-atlas/countries-110m.json';
 interface MetallicGlobeIntroProps {
   /** Called once the globe finishes rotating from Málaga (Spain) to Sichuan (China) and settles. */
   onComplete?: () => void;
+  /** Optional performance.now() timestamp matching page launch so CSS logos and globe stay locked in sync. */
+  launchTimeMs?: number;
   /** Optional className for sizing container. */
   className?: string;
 }
@@ -454,31 +456,644 @@ function createCityLabelSprite(
   return { sprite, material, texture };
 }
 
-export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobeIntroProps) {
+/**
+ * Generates a soft procedural radial glow texture for comet nuclei & halos (zero external assets).
+ */
+function createCometGlowTexture(innerHex: string, midHex: string, outerHex: string): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const half = size / 2;
+
+  const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+  grad.addColorStop(0.0, '#ffffff');
+  grad.addColorStop(0.16, innerHex);
+  grad.addColorStop(0.42, midHex);
+  grad.addColorStop(0.72, outerHex);
+  grad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Rhythmic heartbeat pulse (0 -> ~1) for traveling comet light heads.
+ */
+function getCometHeartbeat(elapsedMs: number): number {
+  const phase = (elapsedMs % 920) / 920;
+  const beat1 = Math.exp(-Math.pow((phase - 0.14) / 0.08, 2));
+  const beat2 = 0.62 * Math.exp(-Math.pow((phase - 0.34) / 0.095, 2));
+  return THREE.MathUtils.clamp(beat1 + beat2, 0, 1);
+}
+
+/**
+ * Creates a composite 3D pulsing comet head group (nucleus + inner glow + outer red halo).
+ */
+function createCometHeadGroup(
+  coreColorHex: number,
+  innerGlowHex: string,
+  midGlowHex: string,
+  outerGlowHex: string
+) {
+  const group = new THREE.Group();
+  group.visible = false;
+
+  const coreGeo = new THREE.SphereGeometry(0.021, 16, 16);
+  const coreMat = new THREE.MeshBasicMaterial({
+    color: coreColorHex,
+    transparent: true,
+    opacity: 1,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+  coreMesh.renderOrder = 5;
+  group.add(coreMesh);
+
+  const innerTex = createCometGlowTexture(innerGlowHex, midGlowHex, 'rgba(255, 24, 42, 0.25)');
+  const innerMat = new THREE.SpriteMaterial({
+    map: innerTex,
+    transparent: true,
+    opacity: 1,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const innerSprite = new THREE.Sprite(innerMat);
+  innerSprite.scale.setScalar(0.19);
+  innerSprite.renderOrder = 5;
+  group.add(innerSprite);
+
+  const outerTex = createCometGlowTexture(midGlowHex, outerGlowHex, 'rgba(180, 0, 16, 0.0)');
+  const outerMat = new THREE.SpriteMaterial({
+    map: outerTex,
+    transparent: true,
+    opacity: 0.78,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const outerSprite = new THREE.Sprite(outerMat);
+  outerSprite.scale.setScalar(0.36);
+  outerSprite.renderOrder = 4;
+  group.add(outerSprite);
+
+  const update = (pos: THREE.Vector3, visible: boolean, heartbeat: number, alpha = 1) => {
+    group.visible = visible && alpha > 0.01;
+    if (!group.visible) return;
+    group.position.copy(pos);
+    coreMesh.scale.setScalar(0.85 + heartbeat * 0.42);
+    coreMat.opacity = 0.5 * alpha * (0.85 + heartbeat * 0.15);
+    innerSprite.scale.setScalar(0.14 + heartbeat * 0.10);
+    innerMat.opacity = 0.5 * alpha * (0.76 + heartbeat * 0.24);
+    outerSprite.scale.setScalar(0.24 + heartbeat * 0.16);
+    outerMat.opacity = 0.5 * alpha * (0.48 + heartbeat * 0.42);
+  };
+
+  const dispose = () => {
+    coreGeo.dispose();
+    coreMat.dispose();
+    innerMat.dispose();
+    innerTex.dispose();
+    outerMat.dispose();
+    outerTex.dispose();
+  };
+
+  return { group, update, dispose };
+}
+
+/**
+ * Flat solid-color trail shader rendering a crisp, fixed-width uniform line (zero gradient)
+ * revealed directly behind the traveling comet head.
+ */
+function createCometTrailMaterial(colorHex: number, opacity = 1.0) {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uHead: { value: 0.0 },
+      uStart: { value: 0.0 },
+      uOpacity: { value: opacity },
+      uColor: { value: new THREE.Color(colorHex) },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uHead;
+      uniform float uStart;
+      uniform float uOpacity;
+      uniform vec3 uColor;
+      varying vec2 vUv;
+
+      void main() {
+        if (vUv.x > uHead || vUv.x < uStart) discard;
+        gl_FragColor = vec4(uColor, uOpacity);
+      }
+    `,
+  });
+}
+
+/**
+ * Flat solid-color split-band trail shader (zero gradient) dividing the tube horizontally
+ * in view space: top half in `topColorHex` and bottom half in `bottomColorHex`.
+ */
+function createSplitCometTrailMaterial(
+  topColorHex: number,
+  bottomColorHex: number,
+  opacity = 1.0
+) {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uHead: { value: 0.0 },
+      uStart: { value: 0.0 },
+      uOpacity: { value: opacity },
+      uTopColor: { value: new THREE.Color(topColorHex) },
+      uBottomColor: { value: new THREE.Color(bottomColorHex) },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vViewNormal;
+      void main() {
+        vUv = uv;
+        vViewNormal = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uHead;
+      uniform float uStart;
+      uniform float uOpacity;
+      uniform vec3 uTopColor;
+      uniform vec3 uBottomColor;
+      varying vec2 vUv;
+      varying vec3 vViewNormal;
+
+      void main() {
+        if (vUv.x > uHead || vUv.x < uStart) discard;
+        float topMask = smoothstep(-0.025, 0.025, normalize(vViewNormal).y);
+        vec3 color = mix(uBottomColor, uTopColor, topMask);
+        gl_FragColor = vec4(color, uOpacity);
+      }
+    `,
+  });
+}
+
+/**
+ * Self-contained 2D Canvas orthographic globe renderer used automatically if WebGL is unavailable
+ * or context-lost (e.g., restricted localhost desktop WebViews). Mirrors the exact same visual spec,
+ * 24s/rev W->E spin, pure #000000 ocean, titanium territories, platinum Spain/China, comet trails,
+ * radio waves, and uppercase MÁLAGA / DAZHOU labels.
+ */
+function startCanvas2DFallbackGlobe(
+  container: HTMLDivElement,
+  startTime: number,
+  onDone: () => void
+): () => void {
+  const canvas = document.createElement('canvas');
+  canvas.style.display = 'block';
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  container.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    const t = window.setTimeout(onDone, 16500);
+    return () => {
+      window.clearTimeout(t);
+      if (canvas.parentNode === container) container.removeChild(canvas);
+    };
+  }
+
+  const topo = countriesAtlas as unknown as Topology<{
+    countries: GeometryCollection<{ name?: string }>;
+  }>;
+  const countriesFC = feature(topo, topo.objects.countries) as unknown as {
+    features: CountryGeoFeature[];
+  };
+  const titaniumShades = ['#6e7989', '#8a96a8', '#a3afbf', '#7b8798', '#b4c0d0', '#929eb0'];
+
+  const REV_MS = 24000;
+  const OMEGA_DEG_PER_MS = 360 / REV_MS;
+  const GLOBE_FADE_END_MS = 4600;
+  const INITIAL_OFFSET_DEG = 43;
+  const MALAGA_CENTER_MS = GLOBE_FADE_END_MS + (INITIAL_OFFSET_DEG / 360) * REV_MS;
+  const WAVES_START_MS = MALAGA_CENTER_MS - 680;
+  const INCOMING_START_MS = WAVES_START_MS + 180 + 500;
+  const INCOMING_DURATION_MS = 500;
+  const INCOMING_END_MS = INCOMING_START_MS + INCOMING_DURATION_MS;
+  const OUTGOING_START_MS = MALAGA_CENTER_MS + REV_MS / 8;
+  const spanDeg = SICHUAN_LON - MALAGA_LON;
+  const SICHUAN_CENTER_MS = MALAGA_CENTER_MS + (spanDeg / 360) * REV_MS;
+  const DAZHOU_ARRIVAL_MS = SICHUAN_CENTER_MS - 140;
+  const OUTGOING_DURATION_MS = DAZHOU_ARRIVAL_MS - OUTGOING_START_MS;
+  const TOTAL_MS = Math.round(SICHUAN_CENTER_MS + 1500);
+
+  let disposed = false;
+  let rafId = 0;
+  let completed = false;
+
+  const projectPoint = (
+    latDeg: number,
+    lonDeg: number,
+    centerLatDeg: number,
+    centerLonDeg: number,
+    cx: number,
+    cy: number,
+    radius: number,
+    altFactor = 1
+  ) => {
+    const phi = degToRad(latDeg);
+    const phi0 = degToRad(centerLatDeg);
+    const lam = degToRad(lonDeg - centerLonDeg);
+    const cosPhi = Math.cos(phi);
+    const sinPhi = Math.sin(phi);
+    const cosPhi0 = Math.cos(phi0);
+    const sinPhi0 = Math.sin(phi0);
+    const cosLam = Math.cos(lam);
+    const z = sinPhi0 * sinPhi + cosPhi0 * cosPhi * cosLam;
+    const x = radius * altFactor * cosPhi * Math.sin(lam);
+    const y = radius * altFactor * (cosPhi0 * sinPhi - sinPhi0 * cosPhi * cosLam);
+    return { x: cx + x, y: cy - y, z };
+  };
+
+  const drawGeo = (
+    geom: CountryGeoFeature['geometry'],
+    centerLat: number,
+    centerLon: number,
+    cx: number,
+    cy: number,
+    radius: number
+  ) => {
+    const drawRings = (rings: number[][][]) => {
+      for (const ring of rings) {
+        let drawing = false;
+        for (let i = 0; i < ring.length; i++) {
+          const [lon, lat] = ring[i];
+          const p = projectPoint(lat, lon, centerLat, centerLon, cx, cy, radius);
+          if (p.z > -0.04) {
+            if (!drawing) {
+              ctx.moveTo(p.x, p.y);
+              drawing = true;
+            } else {
+              ctx.lineTo(p.x, p.y);
+            }
+          } else {
+            drawing = false;
+          }
+        }
+      }
+    };
+    ctx.beginPath();
+    if (geom.type === 'Polygon') {
+      drawRings(geom.coordinates);
+    } else if (geom.type === 'MultiPolygon') {
+      for (const poly of geom.coordinates) drawRings(poly);
+    }
+  };
+
+  const tick = () => {
+    if (disposed) return;
+    const elapsed = performance.now() - startTime;
+    const w = Math.max(1, container.clientWidth || Math.min(window.innerWidth, 680));
+    const h = Math.max(1, container.clientHeight || Math.round(window.innerHeight * 0.56));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, w, h);
+
+    const radius = Math.min(w, h) * 0.42;
+    const cx = w / 2;
+    const cy = h / 2;
+
+    const centerLon =
+      elapsed <= SICHUAN_CENTER_MS
+        ? MALAGA_LON + (elapsed - MALAGA_CENTER_MS) * OMEGA_DEG_PER_MS
+        : SICHUAN_LON + 3.2 * easeOutCubic(THREE.MathUtils.clamp((elapsed - SICHUAN_CENTER_MS) / 1500, 0, 1));
+    const tiltProgress = THREE.MathUtils.clamp(
+      (elapsed - MALAGA_CENTER_MS) / (SICHUAN_CENTER_MS - MALAGA_CENTER_MS),
+      0,
+      1
+    );
+    const centerLat = THREE.MathUtils.lerp(35, 31, easeInOutCubic(tiltProgress));
+
+    // Pure black sphere base + thin titanium limb
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = '#000000';
+    ctx.fill();
+    ctx.clip();
+
+    const highlighted: CountryGeoFeature[] = [];
+    for (let i = 0; i < countriesFC.features.length; i++) {
+      const feat = countriesFC.features[i];
+      if (!feat.geometry) continue;
+      const idStr = String(feat.id ?? '').padStart(3, '0');
+      if (idStr === SPAIN_ISO || idStr === CHINA_ISO) {
+        highlighted.push(feat);
+        continue;
+      }
+      drawGeo(feat.geometry, centerLat, centerLon, cx, cy, radius);
+      ctx.fillStyle = titaniumShades[i % titaniumShades.length];
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(220,230,244,0.55)';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
+
+    for (const feat of highlighted) {
+      drawGeo(feat.geometry, centerLat, centerLon, cx, cy, radius);
+      ctx.fillStyle = '#fff6dc';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(220,230,245,0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Radio waves + MÁLAGA / DAZHOU labels + rays
+    const waveElapsed = Math.max(0, elapsed - WAVES_START_MS);
+    const malagaEnvelope =
+      elapsed >= WAVES_START_MS && elapsed < OUTGOING_START_MS + 1100
+        ? THREE.MathUtils.clamp(waveElapsed / 250, 0, 1) *
+          THREE.MathUtils.clamp(1 - (elapsed - OUTGOING_START_MS) / 1100, 0, 1)
+        : 0;
+
+    const malagaPt = projectPoint(MALAGA_LAT, MALAGA_LON, centerLat, centerLon, cx, cy, radius, 1.005);
+    const dazhouPt = projectPoint(SICHUAN_LAT, SICHUAN_LON, centerLat, centerLon, cx, cy, radius, 1.005);
+
+    const drawWavesAndLabel = (
+      pt: { x: number; y: number; z: number },
+      lat: number,
+      lon: number,
+      env: number,
+      localElapsed: number,
+      label: string
+    ) => {
+      if (env <= 0.01 || pt.z <= 0) return;
+      for (let i = 0; i < 3; i++) {
+        const cycle = ((localElapsed / 1000) + i / 3) % 1;
+        const rPx = (0.04 + cycle * 0.14) * radius;
+        const op = Math.sin(cycle * Math.PI) * 0.9 * env;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, rPx, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255,246,220,${op.toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      const lblPt = projectPoint(lat - 7.5, lon, centerLat, centerLon, cx, cy, radius, 1.02);
+      ctx.save();
+      ctx.globalAlpha = env;
+      ctx.font = '200 18px "Inter", "Helvetica Neue", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(0,0,0,0.95)';
+      ctx.strokeText(label, lblPt.x, lblPt.y);
+      ctx.fillStyle = '#fff8e2';
+      ctx.fillText(label, lblPt.x, lblPt.y);
+      ctx.restore();
+    };
+
+    const heartbeat = getCometHeartbeat(elapsed);
+
+    const drawCometArc = (
+      fromEast: boolean,
+      fracStart: number,
+      fracEnd: number,
+      coreColor: string,
+      wakeRgb: [number, number, number],
+      coreRgb: [number, number, number],
+      baseWidth: number,
+      headVisible: boolean,
+      alpha = 1,
+      splitTopBottom = false
+    ) => {
+      if (fracEnd <= fracStart || alpha <= 0.01) return;
+      const steps = 64;
+      let headPt: { x: number; y: number; z: number } | null = null;
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const buildPath = (yOffset = 0) => {
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= steps; i++) {
+          const f = i / steps;
+          if (f < fracStart || f > fracEnd) {
+            started = false;
+            continue;
+          }
+          const t = fromEast ? 1 - f : f;
+          const lon = THREE.MathUtils.lerp(MALAGA_LON, SICHUAN_LON, t);
+          const lat =
+            THREE.MathUtils.lerp(MALAGA_LAT, SICHUAN_LAT, t) +
+            Math.sin(t * Math.PI) * (fromEast ? 7 : -4.5);
+          const alt = 1.01 + Math.sin(t * Math.PI) * 0.16;
+          const p = projectPoint(lat, lon, centerLat, centerLon, cx, cy, radius, alt);
+          if (p.z > -0.1) {
+            if (!started) {
+              ctx.moveTo(p.x, p.y + yOffset);
+              started = true;
+            } else {
+              ctx.lineTo(p.x, p.y + yOffset);
+            }
+            if (yOffset === 0) headPt = p;
+          } else {
+            started = false;
+          }
+        }
+      };
+
+      if (splitTopBottom) {
+        // Horizontal split band: top half solid yellow, bottom half solid red (zero gradient)
+        const stripeWidth = baseWidth * 1.05;
+        buildPath(0); // populate headPt
+        buildPath(-stripeWidth * 0.5);
+        ctx.strokeStyle = `rgba(${coreRgb[0]},${coreRgb[1]},${coreRgb[2]},${(0.96 * alpha).toFixed(3)})`;
+        ctx.lineWidth = stripeWidth;
+        ctx.stroke();
+
+        buildPath(stripeWidth * 0.5);
+        ctx.strokeStyle = `rgba(${wakeRgb[0]},${wakeRgb[1]},${wakeRgb[2]},${(0.96 * alpha).toFixed(3)})`;
+        ctx.lineWidth = stripeWidth;
+        ctx.stroke();
+      } else {
+        // Fixed solid uniform two-tone line (zero gradient along wake)
+        buildPath();
+        ctx.strokeStyle = `rgba(${wakeRgb[0]},${wakeRgb[1]},${wakeRgb[2]},${(0.85 * alpha).toFixed(3)})`;
+        ctx.lineWidth = baseWidth * 2.1;
+        ctx.stroke();
+
+        buildPath();
+        ctx.strokeStyle = `rgba(${coreRgb[0]},${coreRgb[1]},${coreRgb[2]},${(0.95 * alpha).toFixed(3)})`;
+        ctx.lineWidth = baseWidth;
+        ctx.stroke();
+      }
+
+      // Pulsing comet head light at half intensity
+      if (headVisible && headPt) {
+        const pt = headPt as { x: number; y: number; z: number };
+        if (pt.z > -0.05) {
+          const glowR = (8 + heartbeat * 7) * (radius / 180);
+          const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, glowR);
+          grad.addColorStop(0.0, `rgba(255,255,255,${(0.5 * alpha).toFixed(3)})`);
+          grad.addColorStop(0.28, coreColor);
+          grad.addColorStop(0.58, `rgba(${wakeRgb[0]},${wakeRgb[1]},${wakeRgb[2]},${(0.35 * alpha).toFixed(3)})`);
+          grad.addColorStop(1.0, `rgba(${wakeRgb[0]},${wakeRgb[1]},${wakeRgb[2]},0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, glowR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    };
+
+    // Comet 1: Dazhou -> Málaga (top yellow + bottom red, Chinese flag split)
+    const inProg = easeOutCubic(
+      THREE.MathUtils.clamp((elapsed - INCOMING_START_MS) / INCOMING_DURATION_MS, 0, 1)
+    );
+    const revProg = THREE.MathUtils.clamp(
+      (elapsed - INCOMING_END_MS) / (DAZHOU_ARRIVAL_MS - INCOMING_END_MS),
+      0,
+      1
+    );
+    if (elapsed >= INCOMING_START_MS) {
+      drawCometArc(
+        true,
+        THREE.MathUtils.lerp(0.24, 0, revProg),
+        THREE.MathUtils.lerp(0.24, 1, inProg),
+        'rgba(255,222,0,0.85)',
+        [238, 28, 37],
+        [255, 222, 0],
+        2.6,
+        elapsed < INCOMING_END_MS + 350,
+        elapsed > OUTGOING_START_MS ? 0.68 : 1,
+        true
+      );
+    }
+
+    // Comet 2: Málaga -> Dazhou (yellow + red)
+    const outProg = easeInOutCubic(
+      THREE.MathUtils.clamp((elapsed - OUTGOING_START_MS) / OUTGOING_DURATION_MS, 0, 1)
+    );
+    if (elapsed >= OUTGOING_START_MS) {
+      drawCometArc(
+        false,
+        0,
+        outProg,
+        'rgba(255,232,72,1)',
+        [255, 32, 42],
+        [255, 232, 72],
+        3.0,
+        elapsed < DAZHOU_ARRIVAL_MS + 400,
+        1
+      );
+    }
+
+    drawWavesAndLabel(malagaPt, MALAGA_LAT, MALAGA_LON, malagaEnvelope, waveElapsed, 'M Á L A G A');
+    const sichuanEnvelope = THREE.MathUtils.clamp((elapsed - DAZHOU_ARRIVAL_MS) / 280, 0, 1);
+    drawWavesAndLabel(
+      dazhouPt,
+      SICHUAN_LAT,
+      SICHUAN_LON,
+      sichuanEnvelope,
+      Math.max(0, elapsed - DAZHOU_ARRIVAL_MS),
+      'D A Z H O U'
+    );
+
+    if (elapsed >= TOTAL_MS) {
+      if (!completed) {
+        completed = true;
+        onDone();
+      }
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  };
+
+  rafId = requestAnimationFrame(tick);
+  return () => {
+    disposed = true;
+    cancelAnimationFrame(rafId);
+    if (canvas.parentNode === container) container.removeChild(canvas);
+  };
+}
+
+export function MetallicGlobeIntro({
+  onComplete,
+  launchTimeMs,
+  className = '',
+}: MetallicGlobeIntroProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const onCompleteRef = useRef(onComplete);
+  const launchTimeRef = useRef(launchTimeMs ?? performance.now());
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
   useEffect(() => {
+    if (typeof launchTimeMs === 'number') {
+      launchTimeRef.current = launchTimeMs;
+    }
+  }, [launchTimeMs]);
+
+  useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    const isSoftwareGl = (() => {
-      const probeCanvas = document.createElement('canvas');
-      const gl = probeCanvas.getContext('webgl2');
-      if (!gl) return true;
-      const ext = gl.getExtension('WEBGL_debug_renderer_info');
-      const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-      const gpu = String(gl.getParameter(param));
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-    })();
+    const startTime = launchTimeRef.current;
+    let fallbackCleanup: (() => void) | null = null;
 
-    const width = Math.max(1, container.clientWidth);
-    const height = Math.max(1, container.clientHeight);
+    // Non-destructive software GL detection (never calls loseContext so StrictMode remounts remain rock-solid)
+    let isSoftwareGl = false;
+    try {
+      const probeCanvas = document.createElement('canvas');
+      const gl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
+      if (!gl) {
+        fallbackCleanup = startCanvas2DFallbackGlobe(container, startTime, () =>
+          onCompleteRef.current?.()
+        );
+        return () => fallbackCleanup?.();
+      }
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+      isSoftwareGl = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+    } catch {
+      fallbackCleanup = startCanvas2DFallbackGlobe(container, startTime, () =>
+        onCompleteRef.current?.()
+      );
+      return () => fallbackCleanup?.();
+    }
+
+    const width = Math.max(1, container.clientWidth || Math.min(window.innerWidth, 680));
+    const height = Math.max(1, container.clientHeight || Math.round(window.innerHeight * 0.56));
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x000000);
@@ -491,30 +1106,40 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
-        powerPreference: 'high-performance',
+        powerPreference: 'default',
         alpha: false,
       });
     } catch {
-      const fallbackTimer = window.setTimeout(() => onCompleteRef.current?.(), 4300);
-      return () => window.clearTimeout(fallbackTimer);
+      fallbackCleanup = startCanvas2DFallbackGlobe(container, startTime, () =>
+        onCompleteRef.current?.()
+      );
+      return () => fallbackCleanup?.();
     }
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.32;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(width, height);
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(width, height, false);
     renderer.setClearColor(0x000000, 1);
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
 
     container.appendChild(renderer.domElement);
 
     // Studio environment reflection map for authentic high-contrast titanium & brushed steel highlights
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
-    scene.environment = envRT.texture;
-    roomEnv.dispose();
-    pmremGenerator.dispose();
+    let envRT: THREE.WebGLRenderTarget | null = null;
+    try {
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      const roomEnv = new RoomEnvironment();
+      envRT = pmremGenerator.fromScene(roomEnv, 0.04);
+      scene.environment = envRT.texture;
+      roomEnv.dispose();
+      pmremGenerator.dispose();
+    } catch {
+      envRT = null;
+    }
 
     // High-contrast 3-point studio metallic lighting rig (ocean stays #000000)
     const hemiLight = new THREE.HemisphereLight(0xe4eeff, 0x0b0d12, 0.58);
@@ -548,9 +1173,6 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     const oceanGeo = new THREE.SphereGeometry(GLOBE_RADIUS, segW, segH);
     const oceanMat = new THREE.MeshBasicMaterial({
       color: 0x000000,
-      transparent: true,
-      opacity: 0.9,
-      depthWrite: false,
     });
     const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
     oceanMesh.renderOrder = 0;
@@ -573,9 +1195,11 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
       emissiveIntensity: 1.15,
       envMapIntensity: 1.75,
       transparent: true,
-      opacity: 0.9,
       depthWrite: false,
-      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+      side: THREE.FrontSide,
     });
     const landMesh = new THREE.Mesh(landGeo, landMat);
     landMesh.renderOrder = 1;
@@ -638,13 +1262,13 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     // High-contrast concentric radio-wave emitters tangent to Málaga & Dazhou
     const malagaWaves = createRadioWaveGroup(
       latLonToVec3(MALAGA_LAT, MALAGA_LON, GLOBE_RADIUS * 1.01),
-      0x40f8f0
+      0xfff6dc
     );
     spinPivot.add(malagaWaves.group);
 
     const sichuanWaves = createRadioWaveGroup(
       latLonToVec3(SICHUAN_LAT, SICHUAN_LON, GLOBE_RADIUS * 1.01),
-      0x44ff88
+      0xfff6dc
     );
     spinPivot.add(sichuanWaves.group);
 
@@ -663,64 +1287,49 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     );
     spinPivot.add(dazhouLabel.sprite);
 
-    // Part 5: High-Contrast Twin Luminous W <-> E Eurasian Rays:
-    // Ray 1 (Incoming): originates in Dazhou, Sichuan and arrives at Málaga FROM THE EAST (E) right as Málaga hits dead center.
+    // Part 5: Twin Comet Beams — Half-Intensity Pulsing Heads leaving Solid Fixed Lines (zero gradient):
+    // Comet 1 (From Dazhou -> Málaga): Split horizontal band — top half YELLOW, bottom half RED (Chinese flag)
     const incomingCurve = buildEurasianArcCurve(true, 0.22, 7.0, 120);
-    const incomingGeo = new THREE.TubeGeometry(incomingCurve, 120, 0.0045, 8, false);
-    const incomingTotalIndices = incomingGeo.index ? incomingGeo.index.count : 0;
-    incomingGeo.setDrawRange(0, 0);
-
-    const incomingMat = new THREE.MeshStandardMaterial({
-      color: 0xfff6cc,
-      emissive: new THREE.Color(0xff2a2a),
-      emissiveIntensity: 2.6,
-      metalness: 0.15,
-      roughness: 0.2,
-      transparent: true,
-      opacity: 0.98,
-    });
+    const incomingGeo = new THREE.TubeGeometry(incomingCurve, 120, 0.0145, 16, false);
+    const incomingMat = createSplitCometTrailMaterial(0xffde00, 0xee1c25, 0.96);
     const incomingMesh = new THREE.Mesh(incomingGeo, incomingMat);
+    incomingMesh.renderOrder = 3;
+    incomingMesh.visible = false;
     spinPivot.add(incomingMesh);
 
-    const incomingGlowGeo = new THREE.TubeGeometry(incomingCurve, 120, 0.009, 8, false);
-    incomingGlowGeo.setDrawRange(0, 0);
-    const incomingGlowMat = new THREE.MeshBasicMaterial({
-      color: 0xff2222,
-      transparent: true,
-      opacity: 0.42,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const incomingGlowMesh = new THREE.Mesh(incomingGlowGeo, incomingGlowMat);
-    spinPivot.add(incomingGlowMesh);
+    const incomingHead = createCometHeadGroup(
+      0xffe44d,
+      'rgba(255, 222, 0, 0.5)',
+      'rgba(238, 28, 37, 0.45)',
+      'rgba(210, 16, 28, 0.25)'
+    );
+    spinPivot.add(incomingHead.group);
 
-    // Ray 2 (Outgoing): launches from Málaga eastward (W -> E) to Dazhou, Sichuan (Huider Automation) 1/8 turn after center.
+    // Comet 2 (From Málaga -> Dazhou): Solid YELLOW core line + solid RED outer line
     const outgoingCurve = buildEurasianArcCurve(false, 0.26, -4.5, 120);
-    const outgoingGeo = new THREE.TubeGeometry(outgoingCurve, 120, 0.0092, 8, false);
-    const outgoingTotalIndices = outgoingGeo.index ? outgoingGeo.index.count : 0;
-    outgoingGeo.setDrawRange(0, 0);
-
-    const outgoingMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      emissive: new THREE.Color(0x22ff66),
-      emissiveIntensity: 2.6,
-      metalness: 0.15,
-      roughness: 0.2,
-    });
+    const outgoingGeo = new THREE.TubeGeometry(outgoingCurve, 120, 0.0076, 8, false);
+    const outgoingMat = createCometTrailMaterial(0xffe94d, 0.96);
     const outgoingMesh = new THREE.Mesh(outgoingGeo, outgoingMat);
+    outgoingMesh.renderOrder = 3;
+    outgoingMesh.visible = false;
     spinPivot.add(outgoingMesh);
 
-    const outgoingGlowGeo = new THREE.TubeGeometry(outgoingCurve, 120, 0.025, 8, false);
-    outgoingGlowGeo.setDrawRange(0, 0);
-    const outgoingGlowMat = new THREE.MeshBasicMaterial({
-      color: 0x1aff66,
-      transparent: true,
-      opacity: 0.42,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const outgoingGlowMesh = new THREE.Mesh(outgoingGlowGeo, outgoingGlowMat);
-    spinPivot.add(outgoingGlowMesh);
+    const outgoingHaloGeo = new THREE.TubeGeometry(outgoingCurve, 120, 0.015, 8, false);
+    const outgoingHaloMat = createCometTrailMaterial(0xff2430, 0.82);
+    const outgoingHaloMesh = new THREE.Mesh(outgoingHaloGeo, outgoingHaloMat);
+    outgoingHaloMesh.renderOrder = 2;
+    outgoingHaloMesh.visible = false;
+    spinPivot.add(outgoingHaloMesh);
+
+    const outgoingHead = createCometHeadGroup(
+      0xfff08a,
+      'rgba(255, 232, 72, 0.5)',
+      'rgba(255, 36, 44, 0.45)',
+      'rgba(210, 14, 24, 0.26)'
+    );
+    spinPivot.add(outgoingHead.group);
+
+    const _cometPosTmp = new THREE.Vector3();
 
     // Constant 24 seconds per full revolution (360° / 24s = 15.0°/s, W -> E viewpoint sweep):
     // 1/8 revolution = 45° = exact 3000ms!
@@ -738,16 +1347,18 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     const OMEGA_RAD_PER_MS = (2 * Math.PI) / REV_MS; // 15.0°/s
 
     const GLOBE_FADE_END_MS = 4600; // 4.0s start + 0.6s (x2) fade-in
-    const INITIAL_OFFSET_DEG = -MALAGA_LON; // 4.42° -> Greenwich meridian (0°) dead-center when globe appears
+    const INITIAL_OFFSET_DEG = 43; // Exact optical center of the right half of the globe at full fade-in (cos(36.7°)*sin(43°) ≈ 0.55R)
     const MALAGA_CENTER_MS = GLOBE_FADE_END_MS + (INITIAL_OFFSET_DEG / 360) * REV_MS; // ~7466.7ms (Málaga dead-center)
     const WAVES_START_MS = MALAGA_CENTER_MS - 680; // ~6787ms (waves + MÁLAGA emit first as Spain nears center)
-    const INCOMING_START_MS = WAVES_START_MS + 680; // +0.5s delayed incoming ray from East to Málaga
+    const INCOMING_START_MS = WAVES_START_MS + 180 + 500; // +0.5s delay (~7467ms)
+    const INCOMING_DURATION_MS = 500; // Crisp 500ms sweep from East into Málaga
+    const INCOMING_END_MS = INCOMING_START_MS + INCOMING_DURATION_MS; // ~7967ms
     const OUTGOING_START_MS = MALAGA_CENTER_MS + REV_MS / 8; // ~10466.7ms (+1/8 turn = 3000ms past center)
+
     const spanDeg = SICHUAN_LON - MALAGA_LON; // 112.07° East
     const SICHUAN_CENTER_MS = MALAGA_CENTER_MS + (spanDeg / 360) * REV_MS; // ~14938ms (Dazhou dead-center)
     const DAZHOU_ARRIVAL_MS = SICHUAN_CENTER_MS - 140; // Ray arrives cleanly as Dazhou centers
     const OUTGOING_DURATION_MS = DAZHOU_ARRIVAL_MS - OUTGOING_START_MS; // ~4331ms
-    const INCOMING_DURATION_MS = OUTGOING_DURATION_MS; // Misma velocidad que la línea Málaga -> Dazhou
     const TOTAL_MS = Math.round(SICHUAN_CENTER_MS + 1500); // Hold Dazhou waves + "DAZHOU" label ~1.5s
 
     const malagaCenterRotY = -Math.PI / 2 - degToRad(MALAGA_LON);
@@ -759,58 +1370,73 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
     spinPivot.rotation.y = malagaCenterRotY - (0 - MALAGA_CENTER_MS) * OMEGA_RAD_PER_MS;
     tiltPivot.rotation.x = startTiltX;
 
+    let lastW = 0;
+    let lastH = 0;
+    let resizeRafId = 0;
+    let completed = false;
+    let disposed = false;
+    let frameId = 0;
+    let lastDrawTime = 0;
+
     const updateSize = () => {
-      if (!container) return;
-      const w = Math.max(1, container.clientWidth);
-      const h = Math.max(1, container.clientHeight);
+      if (disposed || !container) return;
+      const w = Math.max(1, container.clientWidth || Math.min(window.innerWidth, 680));
+      const h = Math.max(1, container.clientHeight || Math.round(window.innerHeight * 0.56));
+      if (w === lastW && h === lastH) return;
+      lastW = w;
+      lastH = h;
       camera.aspect = w / h;
       const minFitZ = w < h ? 4.9 / Math.max(0.72, w / h) : 4.65;
       camera.position.z = THREE.MathUtils.clamp(minFitZ, 4.55, 6.2);
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, false);
     };
     updateSize();
 
-    const resizeObserver = new ResizeObserver(updateSize);
+    const resizeObserver = new ResizeObserver(() => {
+      if (disposed || resizeRafId) return;
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = 0;
+        updateSize();
+      });
+    });
     resizeObserver.observe(container);
 
-    const startTime = performance.now();
-    let completed = false;
-    let disposed = false;
-    let frameId = 0;
-
     // Guaranteed failsafe transition to module home screen even if a tab throttles rAF
+    const remainingToFinish = Math.max(400, TOTAL_MS + 250 - (performance.now() - startTime));
     const failsafeTimer = window.setTimeout(() => {
       if (!disposed && !completed) {
         completed = true;
         onCompleteRef.current?.();
       }
-    }, TOTAL_MS + 200);
+    }, remainingToFinish);
 
-    function afterDraw(cb: () => void) {
-      const gl = renderer.getContext() as WebGL2RenderingContext | null;
-      if (!gl || typeof gl.fenceSync !== 'function') {
-        frameId = window.setTimeout(cb, 80);
-        return;
+    const onContextLost = (ev: Event) => {
+      ev.preventDefault();
+      if (disposed || fallbackCleanup) return;
+      cancelAnimationFrame(frameId);
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
       }
-      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-      gl.flush();
-      const poll = () => {
-        if (disposed) return;
-        const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
-        if (state === gl.UNSIGNALED) {
-          frameId = window.setTimeout(poll, 5);
-        } else {
-          if (sync) gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 80);
+      fallbackCleanup = startCanvas2DFallbackGlobe(container, startTime, () => {
+        if (!completed) {
+          completed = true;
+          onCompleteRef.current?.();
         }
-      };
-      frameId = window.setTimeout(poll, 5);
-    }
+      });
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
 
     const tick = () => {
-      if (disposed) return;
-      const elapsed = performance.now() - startTime;
+      if (disposed || fallbackCleanup) return;
+      const now = performance.now();
+      const elapsed = now - startTime;
+
+      if (isSoftwareGl && now - lastDrawTime < 30 && elapsed < TOTAL_MS) {
+        frameId = requestAnimationFrame(tick);
+        return;
+      }
+      lastDrawTime = now;
 
       // Continuous constant-speed W -> E rotation (24s / revolution) right up until Dazhou centers,
       // then a gentle final micro-settle while China stays framed dead-center
@@ -843,47 +1469,71 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
       }
       malagaLabel.material.opacity = malagaEnvelope;
 
-      // 2. SECOND: Incoming Ray #1 sweeps in FROM THE EAST (E) and lands in Málaga at exact DEAD CENTER
-      const incomingProgress = easeOutCubic(
-        THREE.MathUtils.clamp((elapsed - INCOMING_START_MS) / INCOMING_DURATION_MS, 0, 1)
-      );
-      if (incomingTotalIndices > 0) {
+      const heartbeat = getCometHeartbeat(elapsed);
+
+      // 2. SECOND: Comet #1 travels FROM DAZHOU -> MÁLAGA (top yellow / bottom red, delayed +0.5s)
+      if (elapsed < INCOMING_START_MS) {
+        incomingMesh.visible = false;
+        incomingHead.update(_cometPosTmp, false, heartbeat, 0);
+      } else {
+        const incomingProgress = easeOutCubic(
+          THREE.MathUtils.clamp((elapsed - INCOMING_START_MS) / INCOMING_DURATION_MS, 0, 1)
+        );
         const originReveal = THREE.MathUtils.clamp(
-          (elapsed - MALAGA_CENTER_MS) / (DAZHOU_ARRIVAL_MS - MALAGA_CENTER_MS),
+          (elapsed - INCOMING_END_MS) / (DAZHOU_ARRIVAL_MS - INCOMING_END_MS),
           0,
           1
         );
-        const startFrac = THREE.MathUtils.lerp(0.28, 0, originReveal);
-        const endFrac = THREE.MathUtils.lerp(0.28, 1.0, incomingProgress);
-        const startIdx = Math.floor(incomingTotalIndices * startFrac);
-        const count = Math.max(0, Math.floor(incomingTotalIndices * (endFrac - startFrac)));
-        incomingGeo.setDrawRange(startIdx, count);
-        incomingGlowGeo.setDrawRange(startIdx, count);
-      }
-      incomingMat.opacity = elapsed > OUTGOING_START_MS ? 0.56 : 0.98;
+        const startFrac = THREE.MathUtils.lerp(0.24, 0, originReveal);
+        const headFrac = THREE.MathUtils.lerp(0.24, 1.0, incomingProgress);
+        const inOpacity = elapsed > OUTGOING_START_MS ? 0.68 : 1.0;
 
-      // 3. THIRD (+1/8 turn past center): Outgoing Ray #2 launches Málaga -> Dazhou, Sichuan, China
-      const outRaw = THREE.MathUtils.clamp(
-        (elapsed - OUTGOING_START_MS) / OUTGOING_DURATION_MS,
-        0,
-        1
-      );
-      if (outgoingTotalIndices > 0) {
+        incomingMesh.visible = true;
+        incomingMat.uniforms.uStart.value = startFrac;
+        incomingMat.uniforms.uHead.value = headFrac;
+        incomingMat.uniforms.uOpacity.value = inOpacity * 0.96;
+
+        const headFadeOut = THREE.MathUtils.clamp(1 - (elapsed - INCOMING_END_MS) / 360, 0, 1);
+        incomingCurve.getPointAt(THREE.MathUtils.clamp(headFrac, 0, 1), _cometPosTmp);
+        incomingHead.update(_cometPosTmp, elapsed < INCOMING_END_MS + 360, heartbeat, headFadeOut);
+      }
+
+      // 3. THIRD (+1/8 turn past center): Comet #2 travels FROM MÁLAGA -> DAZHOU (yellow & red, solid fixed line)
+      if (elapsed < OUTGOING_START_MS) {
+        outgoingMesh.visible = false;
+        outgoingHaloMesh.visible = false;
+        outgoingHead.update(_cometPosTmp, false, heartbeat, 0);
+      } else {
+        const outRaw = THREE.MathUtils.clamp(
+          (elapsed - OUTGOING_START_MS) / OUTGOING_DURATION_MS,
+          0,
+          1
+        );
         const rayProgress = easeInOutCubic(outRaw);
-        outgoingGeo.setDrawRange(0, Math.floor(outgoingTotalIndices * rayProgress));
-        outgoingGlowGeo.setDrawRange(0, Math.floor(outgoingTotalIndices * rayProgress));
+
+        outgoingMesh.visible = true;
+        outgoingHaloMesh.visible = true;
+        outgoingMat.uniforms.uStart.value = 0.0;
+        outgoingMat.uniforms.uHead.value = rayProgress;
+        outgoingMat.uniforms.uOpacity.value = 0.96;
+
+        outgoingHaloMat.uniforms.uStart.value = 0.0;
+        outgoingHaloMat.uniforms.uHead.value = rayProgress;
+        outgoingHaloMat.uniforms.uOpacity.value = 0.82;
+
+        const headFadeOut = THREE.MathUtils.clamp(1 - (elapsed - DAZHOU_ARRIVAL_MS) / 420, 0, 1);
+        outgoingCurve.getPointAt(THREE.MathUtils.clamp(rayProgress, 0, 1), _cometPosTmp);
+        outgoingHead.update(_cometPosTmp, elapsed < DAZHOU_ARRIVAL_MS + 420, heartbeat, headFadeOut);
       }
 
-      // 4. DAZHOU RADIO WAVES: emit red from INCOMING_START_MS, shift to white/green glow on DAZHOU_ARRIVAL_MS
-      const sichuanEnvelope = THREE.MathUtils.clamp((elapsed - INCOMING_START_MS) / 280, 0, 1);
-      const isDazhouArrival = elapsed >= DAZHOU_ARRIVAL_MS;
+      // 4. WHEN RAY ARRIVES AT DAZHOU: emit high-contrast radio waves + fade in "DAZHOU" tightly underneath
+      const sichuanEnvelope = THREE.MathUtils.clamp((elapsed - DAZHOU_ARRIVAL_MS) / 280, 0, 1);
       for (const r of sichuanWaves.rings) {
-        const cycle = ((Math.max(0, elapsed - INCOMING_START_MS) / 920) + r.phase) % 1;
+        const cycle = ((Math.max(0, elapsed - DAZHOU_ARRIVAL_MS) / 920) + r.phase) % 1;
         r.mesh.scale.setScalar(0.35 + cycle * 4.6);
-        r.mat.color.setHex(isDazhouArrival ? 0x44ff88 : 0xff2a2a);
         r.mat.opacity = Math.sin(cycle * Math.PI) * 0.94 * sichuanEnvelope;
       }
-      dazhouLabel.material.opacity = THREE.MathUtils.clamp((elapsed - DAZHOU_ARRIVAL_MS) / 280, 0, 1);
+      dazhouLabel.material.opacity = sichuanEnvelope;
 
       renderer.render(scene, camera);
 
@@ -895,11 +1545,7 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
         return;
       }
 
-      if (isSoftwareGl) {
-        afterDraw(tick);
-      } else {
-        frameId = requestAnimationFrame(tick);
-      }
+      frameId = requestAnimationFrame(tick);
     };
 
     if (!isSoftwareGl) {
@@ -911,8 +1557,10 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
       disposed = true;
       window.clearTimeout(failsafeTimer);
       cancelAnimationFrame(frameId);
-      window.clearTimeout(frameId);
+      if (resizeRafId) cancelAnimationFrame(resizeRafId);
       resizeObserver.disconnect();
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost, false);
+      fallbackCleanup?.();
 
       oceanGeo.dispose();
       oceanMat.dispose();
@@ -932,8 +1580,12 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
       dazhouLabel.texture.dispose();
       incomingGeo.dispose();
       incomingMat.dispose();
+      incomingHead.dispose();
       outgoingGeo.dispose();
       outgoingMat.dispose();
+      outgoingHaloGeo.dispose();
+      outgoingHaloMat.dispose();
+      outgoingHead.dispose();
 
       textures.albedoMap.dispose();
       textures.alphaMap.dispose();
@@ -941,7 +1593,7 @@ export function MetallicGlobeIntro({ onComplete, className = '' }: MetallicGlobe
       textures.roughnessMap.dispose();
       textures.bumpMap.dispose();
       textures.emissiveMap.dispose();
-      envRT.dispose();
+      envRT?.dispose();
 
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {

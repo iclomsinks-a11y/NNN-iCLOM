@@ -10,16 +10,12 @@ import {
   ClipboardCheck,
   FileText,
   MessageSquare,
-  RotateCcw,
   Scale,
-  ShieldCheck,
   Sparkles,
-  Users,
   Wrench,
-  X,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
-import { DualMetallicPartnerLogos, IclomFullLockup } from '@/components/IclomBrandMarks';
+import { DualMetallicPartnerLogos } from '@/components/IclomBrandMarks';
 import { NdaGateBanner } from '@/components/NdaGateBanner';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
@@ -68,24 +64,55 @@ export default function DashboardPage() {
   const { t } = useI18n();
 
   const [clientReady, setClientReady] = useState(false);
-  const [introKey, setIntroKey] = useState(0);
+  const [introKey] = useState(0);
   const [showDeck, setShowDeck] = useState(false);
   const [slowDeckReveal, setSlowDeckReveal] = useState(false);
   const [introMounted, setIntroMounted] = useState(true);
   const [selectedModuleIdx, setSelectedModuleIdx] = useState<number | null>(null);
   const [activeChatSlug, setActiveChatSlug] = useState<ChatChannelSlug | null>(null);
 
+  const [introLaunchTimeMs, setIntroLaunchTimeMs] = useState<number>(() =>
+    typeof performance !== 'undefined' ? performance.now() : 0
+  );
+
   const touchStartXRef = useRef<number | null>(null);
+  const lastWheelNavRef = useRef<number>(0);
   const introDragStartRef = useRef<{ x: number; y: number; pointerType: string } | null>(null);
   const lastIntroPointerTypeRef = useRef<string>('mouse');
   const unmountTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     setClientReady(true);
+    void import('@/components/MetallicGlobeIntro');
   }, []);
 
-  // Reset launch sequence whenever introKey increments (e.g., Repetir intro in dev)
+  // Skip intro immediately when returning via ?deck=1 or ?module=<id>
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('deck') === '1' || params.has('module')) {
+      setShowDeck(true);
+      setIntroMounted(false);
+      setSlowDeckReveal(false);
+    }
+  }, []);
+
+  // Close open submenu immediately when clicking the Home (casita) icon
+  useEffect(() => {
+    const onGoHome = () => {
+      setShowDeck(true);
+      setIntroMounted(false);
+      setActiveChatSlug(null);
+      setSelectedModuleIdx(null);
+    };
+    window.addEventListener('iclom:go-home', onGoHome);
+    return () => window.removeEventListener('iclom:go-home', onGoHome);
+  }, []);
+
+  // Reset launch sequence whenever introKey increments (e.g., Repetir intro)
+  useEffect(() => {
+    if (introKey === 0) return;
+    setIntroLaunchTimeMs(performance.now());
     setIntroMounted(true);
     setShowDeck(false);
     setSlowDeckReveal(false);
@@ -163,7 +190,7 @@ export default function DashboardPage() {
         id: 'board',
         code: '02',
         href: '/negotiation-board',
-        title: 'Tablero de Términos',
+        title: 'Cláusulas',
         desc: 'Cláusulas bilaterales con sello SHA-256.',
         icon: ClipboardCheck,
         tileFillClass:
@@ -175,10 +202,10 @@ export default function DashboardPage() {
         metaClass: 'text-emerald-100/75',
         visible: true,
         submenu: [
-          { label: 'Patente', href: '/negotiation-board' },
-          { label: 'Royalties', href: '/negotiation-board' },
-          { label: 'Salario', href: '/negotiation-board' },
-          { label: 'Territorialidad', href: '/negotiation-board' },
+          { code: '1', label: 'Patentes', href: '/negotiation-board#CL-PAT-01' },
+          { code: '2', label: 'Royalties', href: '/negotiation-board#CL-ROY-01' },
+          { code: '3', label: 'Dirección técnica y knowhow', href: '/negotiation-board#CL-SAL-01' },
+          { code: '4', label: 'Ámbito, facultades y arbitraje', href: '/negotiation-board#CL-TER-01' },
         ],
       },
       {
@@ -298,17 +325,68 @@ export default function DashboardPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [selectedModuleIdx, activeChatSlug, stepModule]);
 
+  // Open specific module directly when returning via /?module=<id>
+  useEffect(() => {
+    if (typeof window === 'undefined' || modules.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    const modParam = params.get('module');
+    if (!modParam) return;
+    const idx = modules.findIndex((m) => m.id === modParam);
+    if (idx >= 0) {
+      setShowDeck(true);
+      setIntroMounted(false);
+      setSelectedModuleIdx(idx);
+      window.history.replaceState(null, '', '/?deck=1');
+    }
+  }, [modules]);
+
+  const handleModuleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (activeChatSlug || modules.length <= 1) return;
+    const horizDelta =
+      Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2
+        ? e.deltaX
+        : e.shiftKey
+          ? e.deltaY
+          : 0;
+    if (Math.abs(horizDelta) < 30) return;
+    const now = Date.now();
+    if (now - lastWheelNavRef.current < 450) return;
+    lastWheelNavRef.current = now;
+    stepModule(horizDelta > 0 ? 1 : -1);
+  };
+
   if (!profile) {
-    return <AppShell obsidianHome>{null}</AppShell>;
+    return <AppShell obsidianHome hideHeader hideFooter>{null}</AppShell>;
   }
 
   const ndaSigned = profile.role === 'owner' || profile.nda_accepted;
   const activeModalModule =
     selectedModuleIdx !== null ? (modules[selectedModuleIdx] ?? null) : null;
 
+  const handleHomeBack = () => {
+    if (activeChatSlug) {
+      setActiveChatSlug(null);
+      return;
+    }
+    if (selectedModuleIdx !== null) {
+      setSelectedModuleIdx(null);
+      return;
+    }
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+  };
+
   return (
-    <AppShell obsidianHome>
-      <div className="h-[100dvh] w-full bg-black text-white relative overflow-hidden flex flex-col">
+    <AppShell
+      obsidianHome
+      hideHeader={!showDeck}
+      hideFooter={!showDeck}
+      onBack={handleHomeBack}
+      disableModuleSwipe
+    >
+      <div className="flex-1 min-h-0 w-full bg-black text-white relative flex flex-col">
         {/* PHASE 1: Pure Black Launch Sequence — Sequential HUIDER -> iCLOM -> 3D Titanium Globe */}
         {introMounted && (
           <div
@@ -357,55 +435,23 @@ export default function DashboardPage() {
 
             {/* Lower two-thirds: 3D Metallic Titanium & Steel Globe rotating slowly W -> E */}
             <div className="flex-1 min-h-0 w-full max-w-[680px] flex items-center justify-center animate-iclom-globe">
-              {clientReady && <MetallicGlobeIntro onComplete={handleGlobeComplete} />}
+              {clientReady && (
+                <MetallicGlobeIntro
+                  onComplete={handleGlobeComplete}
+                  launchTimeMs={introLaunchTimeMs}
+                />
+              )}
             </div>
           </div>
         )}
 
-        {/* PHASE 2: Full-Screen Floating Rounded Module Buttons */}
-        {showDeck && (
+        {/* PHASE 2: Module Submenu OR Full-Screen Floating Rounded Module Buttons */}
+        {showDeck && !activeModalModule && (
           <div
-            className={`flex-1 min-h-0 w-full bg-black flex flex-col pt-16 pb-3 sm:pb-4 px-3 sm:px-4 gap-3 ${
+            className={`flex-1 min-h-0 w-full bg-black flex flex-col py-3 sm:py-4 px-3 sm:px-4 gap-3 ${
               slowDeckReveal ? 'animate-iclom-deck-slow' : 'animate-iclom-deck'
             }`}
           >
-            {/* Compact top brand strip inside full-screen workspace */}
-            <div className="shrink-0 flex items-center justify-between gap-3 px-1">
-              <IclomFullLockup showBusiness compact />
-
-              <div className="flex items-center gap-3 text-[11px] text-neutral-400">
-                <Link
-                  href="/nda"
-                  className="hidden sm:inline-flex items-center gap-1 hover:text-white transition-colors"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>NNN</span>
-                </Link>
-                {(profile.role === 'owner' || profile.role === 'partner') && (
-                  <Link
-                    href="/admin"
-                    className="hidden sm:inline-flex items-center gap-1 hover:text-white transition-colors"
-                  >
-                    <Users className="w-3.5 h-3.5" />
-                    <span>Admin</span>
-                  </Link>
-                )}
-                {process.env.NODE_ENV === 'development' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedModuleIdx(null);
-                      setIntroKey((k) => k + 1);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/12 text-neutral-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    <span>Repetir intro</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
             {!ndaSigned && (
               <div className="shrink-0">
                 <NdaGateBanner />
@@ -430,13 +476,13 @@ export default function DashboardPage() {
                     key={mod.id}
                     type="button"
                     onClick={() => setSelectedModuleIdx(idx)}
-                    style={{ animationDelay: `${idx * (slowDeckReveal ? 130 : 65)}ms` }}
-                    className={`group relative rounded-[26px] sm:rounded-[30px] border p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-center text-center gap-3 sm:gap-4 transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer overflow-hidden ${
+                    style={{ animationDelay: `${idx * (slowDeckReveal ? 90 : 35)}ms` }}
+                    className={`group relative rounded-[26px] sm:rounded-[30px] border p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-center text-center gap-3 sm:gap-4 transition-all duration-150 hover:scale-[1.01] active:scale-[0.99] cursor-pointer overflow-hidden ${
                       slowDeckReveal ? 'animate-iclom-tile-slow' : 'animate-iclom-tile'
                     } ${mod.tileFillClass} ${mod.rimClass} ${spanLastOnFive}`}
                   >
                     <div
-                      className={`w-12 h-12 sm:w-16 sm:h-16 rounded-2xl border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${mod.iconBoxClass}`}
+                      className={`w-12 h-12 sm:w-16 sm:h-16 rounded-2xl border flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${mod.iconBoxClass}`}
                     >
                       <Icon className={`w-6 h-6 sm:w-8 sm:h-8 ${mod.iconClass}`} />
                     </div>
@@ -453,9 +499,10 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Full-Screen Module Submenu with Side-Swipe Between Modules */}
-        {activeModalModule && selectedModuleIdx !== null && (
+        {/* Module Submenu View framed inside unified AppShell Header & Footer (lateral scroll/swipe switches modules) */}
+        {showDeck && activeModalModule && selectedModuleIdx !== null && (
           <div
+            onWheel={handleModuleWheel}
             onTouchStart={(e) => {
               if (activeChatSlug) return;
               touchStartXRef.current = e.touches[0]?.clientX ?? null;
@@ -472,23 +519,20 @@ export default function DashboardPage() {
                 }
               }
             }}
-            className="fixed inset-0 z-50 bg-black text-white flex flex-col overflow-hidden animate-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label={activeModalModule.title}
+            className="flex-1 min-h-0 bg-black text-white flex flex-col animate-modal"
           >
-            {/* Full-Screen Header: Icon + Title at Top (for active Chat, active topic joins header and loops on tap) */}
-            <header className="px-4 sm:px-8 py-4 sm:py-5 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-3.5 min-w-0">
+            {/* Compact inline module bar inside main */}
+            <div className="px-4 sm:px-8 py-3 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
                 <div
-                  className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border flex items-center justify-center shrink-0 ${
+                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0 ${
                     activeModalModule.isLightTile
                       ? 'bg-white text-neutral-950 border-white/40'
                       : activeModalModule.iconBoxClass
                   }`}
                 >
                   <activeModalModule.icon
-                    className={`w-5 h-5 sm:w-6 sm:h-6 ${
+                    className={`w-4 h-4 sm:w-5 sm:h-5 ${
                       activeModalModule.isLightTile
                         ? 'text-neutral-950'
                         : activeModalModule.iconClass
@@ -499,20 +543,22 @@ export default function DashboardPage() {
                 {activeModalModule.id === 'chat' && activeChatSlug ? (
                   <button
                     type="button"
-                    onClick={() => setActiveChatSlug((curr) => (curr ? getNextChatSlug(curr) : 'negociacion'))}
+                    onClick={() =>
+                      setActiveChatSlug((curr) => (curr ? getNextChatSlug(curr) : 'negociacion'))
+                    }
                     title="Pulsa para alternar entre Negociación, Legal e Ingeniería"
-                    className="group flex items-center gap-2 sm:gap-2.5 min-w-0 text-left cursor-pointer rounded-xl py-1 px-2 -ml-2 hover:bg-white/[0.06] transition-colors"
+                    className="group flex items-center gap-2 min-w-0 text-left cursor-pointer rounded-xl py-1 px-2 -ml-2 hover:bg-white/[0.06] transition-colors"
                   >
-                    <span className="text-lg sm:text-2xl font-semibold tracking-tight text-white truncate">
+                    <span className="text-base sm:text-lg font-semibold tracking-tight text-white truncate">
                       {activeModalModule.title}
                     </span>
-                    <span className="text-white/35 text-lg sm:text-2xl font-light shrink-0">·</span>
-                    <span className="text-lg sm:text-2xl font-semibold tracking-tight text-sky-300 group-hover:text-sky-200 transition-colors truncate">
+                    <span className="text-white/35 text-base sm:text-lg font-light shrink-0">·</span>
+                    <span className="text-base sm:text-lg font-semibold tracking-tight text-sky-300 group-hover:text-sky-200 transition-colors truncate">
                       {CHAT_TOPIC_LABELS[activeChatSlug]}
                     </span>
                   </button>
                 ) : (
-                  <h3 className="text-lg sm:text-2xl font-semibold tracking-tight text-white truncate">
+                  <h3 className="text-base sm:text-lg font-semibold tracking-tight text-white truncate">
                     {activeModalModule.title}
                   </h3>
                 )}
@@ -523,7 +569,7 @@ export default function DashboardPage() {
                   type="button"
                   onClick={() => stepModule(-1)}
                   aria-label="Módulo anterior"
-                  className="p-2.5 rounded-full bg-white/[0.07] hover:bg-white/[0.15] text-white transition-colors cursor-pointer"
+                  className="p-2 rounded-full bg-white/[0.07] hover:bg-white/[0.15] text-white transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -531,83 +577,71 @@ export default function DashboardPage() {
                   type="button"
                   onClick={() => stepModule(1)}
                   aria-label="Módulo siguiente"
-                  className="p-2.5 rounded-full bg-white/[0.07] hover:bg-white/[0.15] text-white transition-colors cursor-pointer"
+                  className="p-2 rounded-full bg-white/[0.07] hover:bg-white/[0.15] text-white transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveChatSlug(null);
-                    setSelectedModuleIdx(null);
-                  }}
-                  aria-label="Cerrar submenú"
-                  className="p-2.5 rounded-full bg-white/[0.07] hover:bg-white/[0.15] text-white transition-colors cursor-pointer ml-1"
-                >
-                  <X className="w-4 h-4" />
-                </button>
               </div>
-            </header>
+            </div>
 
-            {/* Active Chat Full-Screen View OR Submenu Buttons Grid */}
+            {/* Active Chat View OR Submenu Buttons Grid */}
             {activeModalModule.id === 'chat' && activeChatSlug ? (
               <ChatWorkspace activeSlug={activeChatSlug} obsidian />
             ) : (
-              <>
-                <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-8 py-5 sm:py-7">
-                  <div
-                    className={`grid grid-cols-1 gap-3 sm:gap-4 max-w-6xl mx-auto ${
-                      activeModalModule.submenu.length === 2 || activeModalModule.submenu.length === 4
-                        ? 'landscape:sm:grid-cols-2'
-                        : 'landscape:sm:grid-cols-2 landscape:lg:grid-cols-3'
-                    }`}
-                  >
-                    {activeModalModule.submenu.map((branch) => {
-                      const isGold = branch.accent === 'gold';
-                      const isPurple = branch.accent === 'purple';
-                      const baseBtnClasses = `flex items-center justify-center gap-2.5 px-5 py-5 sm:py-6 rounded-[22px] sm:rounded-[24px] border text-sm sm:text-base text-center transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer ${
-                        isGold
-                          ? 'bg-[#1a150b] text-[#F5DC8E] vault-rim-gold-glow font-semibold hover:bg-[#261f10]'
-                          : isPurple
-                            ? 'bg-[#1a1126] text-purple-200 vault-rim-purple font-semibold hover:bg-[#241736]'
-                            : 'bg-white/[0.05] border-white/12 text-neutral-100 hover:bg-white/[0.12] hover:text-white font-medium'
-                      }`;
+              <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-8 py-5 sm:py-7 flex flex-col justify-between gap-6">
+                <div
+                  className={`grid grid-cols-1 gap-3 sm:gap-4 max-w-6xl w-full mx-auto ${
+                    activeModalModule.submenu.length === 2 || activeModalModule.submenu.length === 4
+                      ? 'landscape:sm:grid-cols-2'
+                      : 'landscape:sm:grid-cols-2 landscape:lg:grid-cols-3'
+                  }`}
+                >
+                  {activeModalModule.submenu.map((branch) => {
+                    const isGold = branch.accent === 'gold';
+                    const isPurple = branch.accent === 'purple';
+                    const baseBtnClasses = `flex items-center justify-center gap-2.5 px-5 py-5 sm:py-6 rounded-[22px] sm:rounded-[24px] border text-sm sm:text-base text-center transition-all duration-150 hover:scale-[1.01] active:scale-[0.99] cursor-pointer ${
+                      isGold
+                        ? 'bg-[#1a150b] text-[#F5DC8E] vault-rim-gold-glow font-semibold hover:bg-[#261f10]'
+                        : isPurple
+                          ? 'bg-[#1a1126] text-purple-200 vault-rim-purple font-semibold hover:bg-[#241736]'
+                          : 'bg-white/[0.05] border-white/12 text-neutral-100 hover:bg-white/[0.12] hover:text-white font-medium'
+                    }`;
 
-                      if (branch.chatSlug) {
-                        const slug = branch.chatSlug;
-                        return (
-                          <button
-                            key={`${activeModalModule.id}-${slug}`}
-                            type="button"
-                            onClick={() => setActiveChatSlug(slug)}
-                            className={baseBtnClasses}
-                          >
-                            <span className="truncate">{branch.label}</span>
-                          </button>
-                        );
-                      }
-
+                    if (branch.chatSlug) {
+                      const slug = branch.chatSlug;
                       return (
-                        <Link
-                          key={`${activeModalModule.id}-${branch.code ?? ''}-${branch.label}`}
-                          href={branch.href}
-                          onClick={() => setSelectedModuleIdx(null)}
+                        <button
+                          key={`${activeModalModule.id}-${slug}`}
+                          type="button"
+                          onClick={() => setActiveChatSlug(slug)}
                           className={baseBtnClasses}
                         >
-                          {branch.code && (
-                            <span className="font-mono tabular-nums text-xs opacity-70 shrink-0">
-                              {branch.code}
-                            </span>
-                          )}
                           <span className="truncate">{branch.label}</span>
-                        </Link>
+                        </button>
                       );
-                    })}
-                  </div>
+                    }
+
+                    return (
+                      <Link
+                        key={`${activeModalModule.id}-${branch.code ?? ''}-${branch.label}`}
+                        href={branch.href}
+                        prefetch
+                        onClick={() => setSelectedModuleIdx(null)}
+                        className={baseBtnClasses}
+                      >
+                        {branch.code && (
+                          <span className="font-mono tabular-nums text-xs opacity-70 shrink-0">
+                            {branch.code}
+                          </span>
+                        )}
+                        <span className="truncate">{branch.label}</span>
+                      </Link>
+                    );
+                  })}
                 </div>
 
-                {/* Full-Screen Submenu Footer */}
-                <footer className="px-4 sm:px-8 py-4 border-t border-white/10 flex items-center justify-between gap-3 shrink-0">
+                {/* Module step dots + direct Open link */}
+                <div className="max-w-6xl w-full mx-auto flex items-center justify-between gap-3 pt-2">
                   <div className="flex items-center gap-1.5">
                     {modules.map((m, i) => (
                       <button
@@ -628,15 +662,16 @@ export default function DashboardPage() {
                   {activeModalModule.id !== 'chat' && (
                     <Link
                       href={activeModalModule.href}
+                      prefetch
                       onClick={() => setSelectedModuleIdx(null)}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-black hover:bg-neutral-200 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/18 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
                     >
                       <span>Abrir {activeModalModule.title}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   )}
-                </footer>
-              </>
+                </div>
+              </div>
             )}
           </div>
         )}
